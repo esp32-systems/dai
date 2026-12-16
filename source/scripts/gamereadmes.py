@@ -28,6 +28,7 @@ import maketape
 
 GAMES = os.path.join(ROOT,"resources","games")
 SAYS = {                                                                            # What a boot line's commands do
+    "LOAD:RUN" : "`LOAD:RUN` reads the next BASIC program from the tape and runs it (on one line, as the games' notes give it : Pacman checks the cursor is where LOAD left it)",
     "LOAD" : "`LOAD` reads the next BASIC program from the tape",
     "RUN" : "`RUN` runs it",
     "UT" : "`UT` goes into the monitor (the utility program)",

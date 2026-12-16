@@ -127,7 +127,8 @@ bool DAITapeKey(const char *key,char *value,int size) {
 
 /**
  * @brief      What to type to start the tape : its "boot" (with "\n" as RETURN), else
- *             LOAD and RUN if the first record is BASIC.
+ *             LOAD:RUN if the first record is BASIC (one line : some games check the cursor
+ *             is where LOAD left it).
  *
  * @return     false if there is nothing known to type.
  */
@@ -143,7 +144,7 @@ bool DAITapeBootText(char *text,int size) {
         return n > 0;
     }
     if (tape.count > 0 && tape.data[tape.start[0]] == 0x30) {
-        snprintf(text,size,"LOAD\nRUN\n");
+        snprintf(text,size,"LOAD:RUN\n");
         return true;
     }
     return false;
