@@ -17,12 +17,14 @@
 //          Rows 0-17, columns 0-41     Disassembly from the code address (Z80 mnemonics) :
 //                                      the address, the bytes, then the instruction from
 //                                      column 15 (26 characters at most)
-//          Rows 0-5, columns 43-65     AF BC DE HL, SP PC ; the flags (S Z H P C), the
+//          Rows 0-5, columns 43-69     AF BC DE HL, SP PC ; the flags (S Z H P C), the
 //                                      interrupts (EI or DI), HALT
-//          Rows 7-9, columns 43-65     The cycles, the breakpoint ; the machine's line
-//                                      (DBGSetInfo) ; the top 3 words of the stack
+//          Rows 7-8, columns 43-69     The cycles, the breakpoint ; the machine's line
+//                                      (DBGSetInfo)
+//          Rows 10-17, columns 43-69   The stack, 8 words, drawn as it is in memory : it
+//                                      grows downwards, the top (SP, marked) at the bottom
 //          Rows 19-26                  Memory from the data address : the address, 16
-//                                      bytes, 16 characters
+//                                      bytes each on its own, 16 characters
 //
 
 #include <stdio.h>
@@ -39,6 +41,7 @@
 #define LEFT_MARGIN     (1)                                                         // A blank column each side,
 #define TOP_MARGIN      (1)                                                         // and a blank row above and below.
 #define REGISTERS       (43)                                                        // Where the registers start
+#define STACK_LINES     (8)                                                         // Words of the stack shown
 
 DBGCELL dbgGrid[GRID_HEIGHT][GRID_WIDTH];                                           // What is shown,
 uint8_t dbgRowShift[GRID_HEIGHT];
@@ -119,10 +122,13 @@ void DBGDrawScreen(void) {
     if (dbg.breakpoint >= 0) Hex(REGISTERS + 3,8,dbg.breakpoint,4,DBG_DATA,DBG_BACKGROUND);
     else Text(REGISTERS + 3,8,"----",DBG_DATA,DBG_BACKGROUND);
     if (dbgInfo != NULL) Text(REGISTERS + 9,8,dbgInfo(),DBG_DATA,DBG_BACKGROUND);   // The machine's (the ROM bank).
-    Text(REGISTERS,10,"Stack",DBG_ADDRESS,DBG_BACKGROUND);                          // The top of the stack, 3 words.
-    for (int i = 0;i < 3;i++) {
-        uint16_t s = (uint16_t)(cpu8080.sp + i * 2);
-        Hex(REGISTERS + 6 + i * 5,10,CPUPeek(s) | (CPUPeek((uint16_t)(s + 1)) << 8),4,DBG_DATA,DBG_BACKGROUND);
+    Text(REGISTERS,10,"Stack",DBG_ADDRESS,DBG_BACKGROUND);                          // The stack : higher addresses
+    for (int i = 0;i < STACK_LINES;i++) {                                           // above, so it grows down the
+        uint16_t s = (uint16_t)(cpu8080.sp + (STACK_LINES - 1 - i) * 2);            // screen as it does in memory,
+        bool top = (s == cpu8080.sp);                                               // the top (SP) at the bottom.
+        Hex(REGISTERS + 7,10 + i,s,4,DBG_ADDRESS,DBG_BACKGROUND);
+        Hex(REGISTERS + 13,10 + i,CPUPeek(s) | (CPUPeek((uint16_t)(s + 1)) << 8),4,top ? DBG_HIGHLIGHT : DBG_DATA,DBG_BACKGROUND);
+        if (top) Text(REGISTERS + 18,10 + i,"<SP",DBG_HIGHLIGHT,DBG_BACKGROUND);
     }
 
     a = dbg.dataAddress;                                                            // Memory : 16 bytes, then as text.
@@ -130,9 +136,9 @@ void DBGDrawScreen(void) {
         Hex(0,row,a,4,DBG_ADDRESS,DBG_BACKGROUND);
         for (int i = 0;i < 16;i++) {
             uint8_t c = CPUPeek((uint16_t)(a + i));
-            Hex(6 + (i >> 1) * 5 + (i & 1) * 2,row,c,2,DBG_DATA,DBG_BACKGROUND);
+            Hex(6 + i * 3,row,c,2,DBG_DATA,DBG_BACKGROUND);                         // A byte, a space,
             char ch[2] = { (char)((c >= 0x20 && c < 0x7F) ? c : '.'),'\0' };
-            Text(48 + i,row,ch,DBG_DATA,DBG_BACKGROUND);
+            Text(54 + i,row,ch,DBG_DATA,DBG_BACKGROUND);                            // then the characters.
         }
         a = (uint16_t)(a + 16);
     }
