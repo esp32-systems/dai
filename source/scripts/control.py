@@ -16,7 +16,7 @@
 #       Files on the storage (SD card) can be listed, copied, renamed and deleted, the
 #       display saved, keys pressed, text typed, the screen read as text, the CPU's
 #       registers and memory looked at and changed, and the DAI reset, paused and resumed.
-#       The tape comes with steps 7 to 9 of the plan.
+#       Tapes can be put in the deck, wound, and their records listed.
 #
 #       Run with no arguments, or -h, for the commands. Needs pyserial for the board.
 #
@@ -337,6 +337,10 @@ def Main():
   peek <address> [count]        show memory, as the CPU sees it
   poke <address> <byte> ...     change memory
   reset                         reset the DAI
+  tape [file|-]                 what is in the deck ; with a file or directory in the storage,
+                                put it in, at its start ; "-" empties the deck
+  wind <n>                      wind the tape to before record n (0 rewinds)
+  records                       the records on the tape : number, type, length, name
   times [seconds]               where the time goes over a few seconds (default 5) : the CPU,
                                 the video, the rest, and the speed reached
   pause / resume                stop and start the DAI
@@ -467,6 +471,28 @@ def Run(c,words,args):
             frames,took,frames / took,cycles / took / 1e6))
         print("a frame : {0:.0f}us, the CPU {1:.0f}us, the video {2:.0f}us, the rest {3:.0f}us (20000us is real time)".format(
             frame / frames,cpu / frames,video / frames,(frame - cpu - video) / frames))
+    elif command == "tape":
+        Need(words,0,1,"tape [file|-]")
+        if words:
+            reply = c.link.Command("TAPE",Name("" if words[0] == "-" else words[0]))
+        else:
+            reply = c.link.Command("TAPE")
+        kind,position,count,motor,*name = reply.split(" ")
+        kinds = ["empty","a record","a composite","a directory"]
+        print("{0} {1} : record {2} of {3}, the motor {4}".format(kinds[int(kind)],
+            bytes.fromhex(name[0]).decode(errors = "replace") if name and name[0] else "",
+            int(position,16),int(count,16),"on" if motor == "1" else "off"))
+    elif command == "wind":
+        Need(words,1,1,"wind <n>")
+        c.link.Command("WIND","{0:X}".format(Number(words[0])))
+    elif command == "records":
+        Need(words,0,0,"records")
+        reply = c.link.Command("RECORDS")
+        types = { 0x30:"BASIC",0x31:"code",0x32:"array" }
+        for i,r in enumerate(reply.split(",") if reply else []):
+            t,n,name = r.split(":")
+            print("{0:>3}  {1:<6} {2:>6}  {3}".format(i,types.get(int(t,16),"${0}".format(t)),int(n,16),
+                bytes.fromhex(name).decode(errors = "replace")))
     elif command == "reset":
         Need(words,0,0,"reset")
         c.link.Command("RESET")

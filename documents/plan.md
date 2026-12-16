@@ -59,7 +59,6 @@ source/components/
                       dai_io.c         $FB00-$FFFF to the parts, with their mirrors ; $FD00-$FD06
                       dai_keyboard.c   PC keys to the 8 x 7 matrix ; gamepads to paddles (later)
                       dai_tape.c       the tape deck : motor, position, the ROM traps (fast mode)
-                      dai_tapesignal.c the cassette signal, in and out (real mode, .wav)
                       dai_tapeimage.c  .dai / .bas / .bin / .tab, composite .dtp, a directory
                       dai_screen.c     the screen as text (control.py screen, "ready")
                       dai_type.c       typing into the keyboard, "ready"
@@ -135,7 +134,7 @@ The hardware is in `resources/hardware.md` (Display). In short :
 - Typing (`-type`, `control.py type`) presses keys in the matrix, held long enough for the ROM's scan (every second timer 4, about 33ms), so it goes through the ROM's own keyboard code.
 - **Start up** : the ROM shows its banner and waits for a key ; the first key from the keyboard or RS232 chooses the input. `-load`, `-type`, `-run` press one (SPACE) for it ; otherwise the user does.
 
-### 3.6 The tape deck (dai_tape.c, dai_tapesignal.c)
+### 3.6 The tape deck (dai_tape.c)
 
 One deck. The ROM switches both motors together, so in the base machine both are the one deck ; cassette 2 as a second deck, later, if anything needs it.
 
@@ -156,9 +155,7 @@ Two ways of playing it :
 
 (The addresses are from `rom-source/build/fixed.sym`, made into a header by `romsymbols.py`. The exact byte sequence between the leader and the type byte, the $55 and the sync bit, is to be checked against `TapeReadHeader` and `TapeWriteHeader` before the traps are written.) Everything above these, the checksums, the name compare, the messages, the type shown while loading, the error numbers, stays the ROM's own, so `LOAD`, `SAVE`, `LOADA`, `SAVEA`, `CHECK` and the monitor's R / W work without being known about, and so does a program in RAM that calls the ROM's tape routines itself. A trap returns as a `ret` would, registers as the ROM's comments say. At the end of the tape the leader trap does nothing : the ROM's own leader search waits, on a silent input, as a real DAI with a finished tape does, until BREAK.
 
-**Real mode : the signal.** For programs with their own loaders, which read bit 7 of $FD00 themselves, and for `.wav` recordings. While the motor runs, $FD00 bit 7 is the level of the tape at the CPU's current cycle : from a `.wav` (by a threshold, as `daitape.py` reads one), or made from a record's bytes with the ROM's own timings (leader 2024 pairs of $24, then the bits, a 1 long then short, a 0 short then long, the trailer ; `resources/hardware.md`, Cassette). Writing : the times at which $FD06 bit 0 changes are decoded into bytes, with the same method as `daitape.py` (ours, so its method can be rewritten in C), and stored as records. Real mode is also the test of fast mode : the same tape loaded both ways must give the same memory.
-
-When a deck's tape is a `.wav`, it is always real mode. Otherwise fast, unless the menu or `-realtape` says real.
+**No real mode** (dropped 16th December 2026, asked for) : the tape is fast mode only. There is no cassette signal in or out, no `.wav` deck, no `-realtape`, so programs with their own loaders, which read bit 7 of $FD00 themselves, do not load.
 
 **Where saving goes** : a record written by `SAVE` is added to the end of the tape in the deck if that is a composite (`.dtp`) or a directory (as `NAME.dai`, or `NAME-2.dai` if there is one) ; a single `.dai` in the deck is not changed, the record goes to `saves.dtp` in the storage instead. (A decision to confirm : section 7.)
 
@@ -171,9 +168,8 @@ What can be in the deck :
 | `.dai` `.bas` `.bin` `.tab` | One record, as the files in `resources/games/` |
 | `.dtp` | A **composite tape** : several records, in order, and what to type to start them (below) |
 | a directory | Its tape files in name order, as one tape. `resources/games/*/` already have their parts numbered `-1`, `-2` ... |
-| `.wav` | A recording (real mode only) |
 
-**The composite tape (`.dtp`).** The format is written up in `resources/dai-files.md`, with the `.dai` layout. Several of the games here are in parts (`resources/games/`) : `arcade/dairunner` (ten files, loaded in an order its notes give, the motor stopped twice between them, the level file chosen from five), `space invader (c) codifor` (a bootstrap that loads the next two by itself), `aliens` and `autoroute` (BASIC and machine code), `traqueur` (nine), `super_mystery_house`, `roulette_casino`, `transat45`, the Mastermind sets ... Bruno Vivien's site gives them as `.wav` files joined end to end for MAME, which only works with a deck whose motor the DAI controls. A composite tape is that, without the sound :
+**The composite tape (`.dtp`).** The format is written up in `documents/tapeformat.md`, with the `.dai` layout. Several of the games here are in parts (`resources/games/`) : `arcade/dairunner` (ten files, loaded in an order its notes give, the motor stopped twice between them, the level file chosen from five), `space invader (c) codifor` (a bootstrap that loads the next two by itself), `aliens` and `autoroute` (BASIC and machine code), `traqueur` (nine), `super_mystery_house`, `roulette_casino`, `transat45`, the Mastermind sets ... Bruno Vivien's site gives them as `.wav` files joined end to end for MAME, which only works with a deck whose motor the DAI controls. A composite tape is that, without the sound :
 
 ```
 "DTP" $1A           4 bytes   optional header : the bytes that mark it
@@ -186,12 +182,12 @@ record
 
 - A record's first byte is its type ($30-$32 in every file here), and its three blocks give their own lengths, so records need no separator, and **a composite is a `.dai` file followed by more** : `cat a.dai b.dai > game.dtp` makes one, with no header. A reader checks each record's checksums and stops (with a message) at the first that is wrong, keeping those before it. The header's first byte, $44, cannot be a record's.
 - The header's keys, all optional : `title`, `author`, `year`, `boot` (what to type to start it, after "ready", `\n` for RETURN : `LOAD\nRUN\n`, or `UT\nR\nG7000\n` for machine code, whose files have no start address), `needs` (`paddle`, or another tape to load first, as `katz und maus` needs FGT), `note`, and `part N` (a line about record N, shown in the tape popup). Unknown keys are kept and ignored, so the format can grow.
-- **Every game here is a composite** (decided 16th December 2026) : each single-file game in `resources/games/` has a `.dtp` beside its `.dai` (`.bas`, `.bin`, `.tab`), made by `maketape.py`, with the title, author, year and note from `resources/games/readme.md` and a `boot` line : `LOAD\nRUN\n` for BASIC, and for machine code the start address from `files.md` (`STA=`) or the notes. Acrobates, Bearing and Breakout have no known start, so no `boot` yet. The record in each is the original's bytes exactly ; the originals stay, for other emulators and tools. The multi-part games follow in step 8.
+- **Every game here is a composite** (decided 16th December 2026) : each single-file game in `resources/games/` has a `.dtp` beside its `.dai` (`.bas`, `.bin`, `.tab`), made by `maketape.py`, with the title, author, year and note from `resources/games/readme.md` and a `boot` line : `LOAD\nRUN\n` for BASIC, and for machine code the start address from `files.md` (`STA=`) or the notes. Acrobates and Breakout are BASIC programs saved as machine code at $029B (with BASIC's pointers) : `UT`, `R`, `B`, `RUN`. Bearing starts at $0400. The record in each is the original's bytes exactly. The multi-part games are composites too (step 8), each version of a game its own. The files they were made from are in `resources/games/original.zip` (asked for, 16th December 2026), and gone from the directories.
 - The deck's position is not stored in the file ; the file isn't changed by reading it. (`dai.cfg` may keep the position of the tape last in the deck.)
 - `maketape.py` (and `documents/scripts/maketape.md`) : make a composite from files, directories or `.wav` (through `daitape.py`) ; list it (records, names, types, sizes, load addresses, the header) ; take it apart into `.dai` files ; set header keys. `daitape.py` learns `.dtp` both ways, so a composite can be played into a real DAI.
 - `documents/tapeformat.md` : the format, for other emulators and tools.
 
-Not representable : programs with their own tape format (turbo loaders, a different block layout). Those stay `.wav` and real mode.
+Not representable : programs with their own tape format (turbo loaders, a different block layout). With no real mode, they cannot be loaded.
 
 ### 3.8 Start up, "ready", the screen as text
 
@@ -208,10 +204,10 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 ### 3.10 The rest
 
-- **The tape menu** (F12, a popup) : the deck (a file or a directory from the storage), its records and position, rewind, wind to a record, fast / real mode, the speed, reset, reset and run (`boot`). Over the DAI's screen, the DAI stopped while it is open, the commit bottom right. Choices kept in `dai.cfg`.
+- **The tape menu** (F12, a popup) : the deck (a file or a directory from the storage), its records and position, rewind, wind to a record, the speed, reset, reset and run (`boot`). Over the DAI's screen, the DAI stopped while it is open, the commit bottom right. Choices kept in `dai.cfg`.
 - **The tape popup** (F8) : choose what is in the deck, and the position, without the whole menu.
 - **The debugger** (F10, always) : registers (AF BC DE HL SP PC, flags, interrupt enable, ROM bank), Z80-mnemonic disassembly, memory, step, step over, breakpoint, reset, Tab for the DAI's screen.
-- **Speed** : the 8080 at **2MHz (the default)**, 4MHz, or **unlimited**. `-speed 2|4|unlimited` (`-fast`), the menu, `dai.cfg`. The frame stays 50Hz. Flat out while the motor runs in fast mode, until "ready" for `-load`, and through the ROM's RAM test.
+- **Speed** : the 8080 at **2MHz (the default)**, 4MHz, 16MHz (asked for, for testing : the tests run at it) or **unlimited**. `-speed 2|4|16|unlimited` (`-fast`), the menu, `dai.cfg`. The frame stays 50Hz. Flat out while the motor runs in fast mode, until "ready" for `-load`, and through the ROM's RAM test.
 - **Paddles** : gamepads (or the mouse on the PC) as the pots, timed through oscillator 0 as `RunPdl` expects ; the buttons on $FD00 bits 4, 5. In the base machine because some games need one (ACROBATE, BEARING, BREAKOUT, BOMBARDIER), but after the tape.
 - **Later, not the base machine** (in `limits.md` until done) : the AMD 9511 (the ROM finds none and uses its software maths, so nothing needs it), RS232 (TCP / UEXT, as the QL's SER1), the 8255 and the DCE bus, the X-bus ROM at $F000 and **SD-DOS** (`resources/sddos.md` : its ROM source is here, and its Arduino half could be emulated on the 8255 as a directory, which would be the DAI's disk), memory sizes under 48K, a second deck.
 
@@ -226,21 +222,20 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 ## 5. The order of work
 
-Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, **(done)** is added after its name, with the date and the pull request : `1. **The skeleton** (done, 20th December 2026, PR #1) : ...`.
+Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, its name is put in italics instead of bold : `1. *The skeleton* : ...`. The date and the pull request go in `documents/status.md`.
 
-1. **The skeleton** (done, 16th December 2026, PR #1) : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
-2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in pasmo source refused, for test programs) ; the CPU's speed on the board.
-3. **The machine, booting** (done, 16th December 2026, PR #3) : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
-4. **The keyboard** (done, 16th December 2026, PR #3) : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
-5. **The debugger** (done, 16th December 2026, PR #4) on F10, in every build. `-headless`, `-debug`.
-6. **control.py** (done, 16th December 2026, PR #4) : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
-7. **The tape, fast mode** : records, the deck and its position, the motor, the traps ; single `.dai` files and directories. `LOAD`, `SAVE`, `LOADA`, `SAVEA`, `CHECK`, the monitor's R / W, `LOAD "NAME"` searching. BASIC games from `resources/games/` load and run ; then the multi-part ones from directories : `space invader` (a bootstrap loading the rest), `aliens`, `autoroute`, `dairunner`.
-8. **The composite tape** : `.dtp` read and written, `maketape.py`, `daitape.py` learning `.dtp`, `documents/tapeformat.md`. The multi-part games made into composites with their `boot` lines, and run by `-run`.
-9. **The tape menu** (F12), the tape popup (F8), `dai.cfg`, `-load`, `-run`, `-type`.
-10. **The tape, real mode** : the signal in and out, `.wav` decks, `-realtape`. Every game loaded in both modes gives the same memory. A program with its own loader, if one is found among the games.
-11. **Sound** : the 8253, the noise, the volumes, stereo. `SOUND`, `NOISE`, `ENVELOPE` checked by ear and by a test harness. **Paddles.**
-12. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual or a real machine), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
-13. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
+1. *The skeleton* : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
+2. *The CPU* : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in pasmo source refused, for test programs) ; the CPU's speed on the board.
+3. *The machine, booting* : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
+4. *The keyboard* : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
+5. *The debugger* on F10, in every build. `-headless`, `-debug`.
+6. *control.py* : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
+7. *The tape, fast mode* : records, the deck and its position, the motor, the traps ; single `.dai` files and directories. `LOAD`, `SAVE`, `LOADA`, `SAVEA`, `CHECK`, the monitor's R / W, `LOAD "NAME"` searching. BASIC games from `resources/games/` load and run ; then the multi-part ones from directories : `space invader` (a bootstrap loading the rest), `aliens`, `autoroute`, `dairunner`.
+8. *The composite tape* : `.dtp` read and written, `maketape.py`, `daitape.py` learning `.dtp`, `documents/tapeformat.md`. The multi-part games made into composites with their `boot` lines, and run by `-run`.
+9. *The tape menu* (F12), the tape popup (F8), `dai.cfg`, `-load`, `-run`, `-type`.
+10. **Sound** : the 8253, the noise, the volumes, stereo. `SOUND`, `NOISE`, `ENVELOPE` checked by ear and by a test harness. **Paddles.**
+11. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual : there is no real machine to compare with), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
+12. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
 
 After the base machine, each as its own step, in an order to be chosen then : RS232, SD-DOS, the 9511, other memory sizes.
 
@@ -259,7 +254,7 @@ pkill -x dai
 - The CPU against the 8080 test programs, after any change to it.
 - Boot to BASIC headless before each pull request.
 - A set of BASIC programs in `source/tests` (arithmetic, strings, graphics modes, `SAVE` then `LOAD` on a tape, a machine code record run by the monitor), run by a script, checking the screen.
-- Tape : every file in `resources/games/` read by the image reader with its checksums ; the multi-part games run from composites ; fast and real mode giving the same memory.
+- Tape : every file in `resources/games/` read by the image reader with its checksums ; the multi-part games run from composites.
 - Anything touching start up or memory : flashed to the board, checked it boots.
 
 ## 7. Decisions
@@ -274,7 +269,7 @@ Made (by the request, 16th December 2026) :
 Proposed here, to confirm :
 
 5. **Our own 8080 core**, generated from a table, as the QL's 68000 is.
-6. **Tape by traps on the byte-level ROM routines** (fast mode), with the real signal (real mode) for `.wav` and own loaders (section 3.6).
+6. **Tape by traps on the byte-level ROM routines** (fast mode) only : real mode (the signal, `.wav`, own loaders) dropped (section 3.6).
 7. **The composite tape `.dtp`** : `.dai` records end to end, with an optional text header (section 3.7). The extension's name is open.
 8. **Saving** : appended to the deck's composite or directory ; a lone `.dai` is not changed, the record goes to `saves.dtp` (section 3.6).
 9. **48K only** in the base machine.
@@ -285,5 +280,5 @@ Made later (16th December 2026) :
 
 Still open :
 
-12. **The video's timing** (what a scan is, lines in a frame, memory contention) : from the schematics' timing sheets, in step 3 and step 12.
+12. **The video's timing** (what a scan is, lines in a frame, memory contention) : from the schematics' timing sheets, in step 3 and step 11.
 13. **The keyboard mapping** : done as letters by position, everything else by character (step 4) ; to confirm.

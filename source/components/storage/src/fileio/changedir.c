@@ -11,8 +11,8 @@
 
 #include "storage_module.h"
 
-#define MAXDIRSIZE      (64)                                                        // Max size of complete path
-#define MAXFILESIZE     (32)                                                        // Max size of file name / directory name.
+#define MAXDIRSIZE      (128)                                                       // Max size of complete path
+#define MAXFILESIZE     (128)                                                       // Max size of file name / directory name.
 
 static char current[MAXDIRSIZE+1];                                                  // The current directory.
 static int32_t FSChangeDirectorySingle(char *change);

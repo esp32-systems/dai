@@ -126,6 +126,15 @@ void DAIVideoRedraw(void) {
     redrawAll = true;
 }
 
+void DAIVideoSetCharRom(const uint8_t *chars) {
+    charRom = chars;
+    redrawAll = true;
+}
+
+const uint8_t *DAIVideoGetCharRom(void) {
+    return charRom;
+}
+
 /**
  * @brief      Has the current row changed since it was last drawn at v ? Keeps it if so.
  */

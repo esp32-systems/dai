@@ -12,7 +12,7 @@
 //      Each character is pressed in the matrix (with SHIFT if the DAI needs it) for a few
 //      frames, then let go for as many : the ROM scans the keyboard every 33ms, and sees a
 //      key again only after it has been let go. After RETURN (or BREAK), the next waits
-//      until the ROM waits for a key again, in the line input or the editor (it doesn't
+//      until the ROM waits for a key again, in the line input, the editor or the tape's wait for a space (it doesn't
 //      look at the keyboard while it encodes a line, and a key pressed while it lists or
 //      runs one stops it), or ten seconds, for a program that doesn't. Characters the DAI
 //      has no key for are refused. Also :

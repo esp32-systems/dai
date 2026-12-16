@@ -79,6 +79,7 @@ void DAIWriteIO(uint16_t address,uint8_t data) {
                 case 6:
                     outputPort = data;
                     DAISetBank(data >> 6);
+                    DAITapeSetMotor((data & 0x30) != 0x30);                         // Bits 4, 5 : a motor, if low
                     break;
             }
             break;

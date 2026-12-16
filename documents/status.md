@@ -13,6 +13,28 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 4 | The keyboard : the matrix, the PC's keys, typing ; `PRINT`, `RUN`, `LIST`, `EDIT`, `MODE 3`, `MODE 5`, `MODE 6`, `DRAW`, `FILL` | PR #3 |
 | 5 | The debugger on F10 : registers, flags, step, step over, breakpoints, the stack, the ROM bank ; control works while stopped | PR #4 |
 | 6 | `control.py` type, screen, ready, regs, peek, poke, reset ; `source/tests/runtests.py`, 5 BASIC tests passing headless. The ROM source split into `bank0` to `bank3` | PR #4 |
+| - | The Carton font (`documents/carton.h`, `scripts/makefont.py`) the default character ROM, `-originalfont` ; the debugger's memory as single bytes, the stack as a column growing down | PR #5 |
+| 7 | The tape, fast mode : the deck, its position, the motor, the traps ; `LOAD`, `SAVE`, `CHECK`, the monitor's R / W ; `tape.txt` passing | PR #6 |
+| 8 | The composite tape : every game one `.dtp` (or one per version), the originals in `resources/games/original.zip` ; `maketape.py set`, `daitape.py` and `.dtp` ; `documents/tapeformat.md` ; a `readme.md` for each game (`gamereadmes.py`), `testgames.sh` | PR #6 |
+| 9 | The tape menu (F12), the tape popup (F8), `dai.cfg`, `-speed` (2, 4, 16, unlimited), `-load`, `-run`, `-type` ; the tests at 16MHz | PR #6 |
+
+All of PRs #1-#6 are merged into `main` (steps 7-9 in #6, from `tape`). Work goes on in a branch from `main`, pushed as a PR and merged into `main` when done ("upload when handy").
+
+## Where it stopped (16th December 2026, night) : steps 7, 8 and 9 done
+
+Next is step 10, sound and paddles. Notes from 7-9 :
+
+- **Boot lines** : BASIC games are started with `LOAD:RUN` on one line, as their notes give it. Pacman checks the cursor is where LOAD left it (the distance from the cursor to its line's mode byte, $029A) and crashes if not, so `LOAD` then `RUN` on two lines fails.
+- Aliens' BASIC calls its code at $8800 without loading it : its boot reads it from the monitor first (`LOAD`, `UT`, `R`, `B`, `RUN`). Breakout and Acrobates are BASIC saved as machine code at $029B (`UT`, `R`, `B`, `RUN`), Bearing `G400`. The other multi-part boots are untried : the user tries them with `resources/games/testgames.sh`.
+- `dairunner_sd` keeps its loose files : that version loads from SD-DOS.
+- Typing : the ROM's wait for a space (SAVE, CHECK) counts as a wait for a key, so the space isn't held back ten seconds.
+- `dai.cfg` keeps the command line's options too, once the menu changes anything (as `ql.cfg` does).
+- Breakout, Acrobates and Bearing need a paddle : step 10.
+
+### Rules the user gave (see also the memory)
+
+- Nothing on the board unless asked each time : no board build, no flash, no reading its screen afterwards. The user checks it.
+- Keep checks short ; don't re-check what the user has already seen working.
 
 ## Step 1
 
@@ -39,7 +61,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 - The 8255 (DCE bus) reads 0 : a 1 in port C bit 5 is a disc offering a bootstrap, which the ROM waits for.
 - The keyboard : letters by position, everything else by the character (the SHIFT the DAI needs pressed for it). Esc is BREAK, Alt is REPT.
 - control : TYPE, SCREEN, REGS, SETREG, PEEK, POKE, RESET, TIMES, and STATUS's typing and ready (BASIC's line input waiting, `_InputLine20` from `romsymbols.py`). Typing waits after RETURN or BREAK until the ROM waits for a key again (the line input or the editor) : a key pressed while it lists or runs stops it, as on a DAI. So step 6's control.py is mostly done : `type`, `screen`, `ready -w`, `regs`, `peek`, `poke`, `reset`, `times`.
-- Speed on the board : copying all 768 rows each frame (2.4MB) took 46ms of the 20ms. The video now draws only lines whose mode, colour, registers, character row or data have changed (the frame buffer keeps the rest ; the same pictures, checked by comparing shots). A still screen is 4.7ms a frame, scrolling text 13.5ms. A BASIC loop takes 14.1s on the board and 14.2s on the PC. A 16-colour picture changed everywhere every frame would still be too slow (step 12).
+- Speed on the board : copying all 768 rows each frame (2.4MB) took 46ms of the 20ms. The video now draws only lines whose mode, colour, registers, character row or data have changed (the frame buffer keeps the rest ; the same pictures, checked by comparing shots). A still screen is 4.7ms a frame, scrolling text 13.5ms. A BASIC loop takes 14.1s on the board and 14.2s on the PC. A 16-colour picture changed everywhere every frame would still be too slow (step 11, timing).
 - **The patched ROM** (asked for) : `rom-source/fixed_patched.bin`, `BANNER_PATCH` in `fixed/interpreter.asm` : the start screen dark blue, "DAI Personal Computer" in mixed case, the first line centred, the second a column left of centre (the 35 bytes allow no more without the cursor showing). Only bytes change ; the Makefile checks its symbols are the original's. The app's default ; `-originalrom` for the real one. The original still matches its SHA-256.
 - **Tapes** : `source/scripts/maketape.py` (make, list, split) ; the `.dtp` format written up in `resources/dai-files.md`. The 44 single-file games in `resources/games/` each have a `.dtp` beside them, headers from `readme.md` (plan, 3.7). Not loadable until step 7.
 
@@ -50,7 +72,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank0.bin` to `bank3.bin` (and `fixed_patched.bin`) and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
 | `resources/hardware.md` | The hardware, from the manual, the firmware and the schematics. The plan relies on it. |
 | `resources/dai-files.md` | The `.dai` / `.bas` / `.bin` / `.tab` file layout and its checksum. |
-| `resources/daitape.py` | `.dai` to `.wav` and back, several programs to one recording. To move to `source/scripts/`. |
+| `source/scripts/daitape.py` | `.dai` / `.dtp` to `.wav` and back, several programs to one recording (moved from `resources/` in step 8). |
 | `resources/emulator/` | A small 8080 in Python (no video, keyboard or interrupts) and `daibasic.py`, which encode, LIST and RUN BASIC with the real ROM. A cross-check for the CPU. |
 | `resources/sddos.md`, `sddos/` | SD-DOS, its ROM source : for after the base machine. |
 | `resources/semicompiler.md`, `findings.md` | How BASIC encodes lines ; what was learned rebuilding the ROMs (and a V1.1 bug). |
@@ -66,7 +88,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 3. ~~Whether there is a SingleStepTests 8080 set~~ : there isn't (step 2).
 4. ~~Whether the ROMs and games are committed~~ : they are (plan, section 7). The character ROM's origin, for `documents/roms.md`.
 5. What 88 and 352 dot text lines hold (taken as one pair more than shown, as 176 does).
-6. Start addresses of Acrobates, Bearing and Breakout (machine code).
+6. ~~Start addresses of Acrobates, Bearing and Breakout~~ : Acrobates and Breakout are BASIC saved as machine code (`UT`, `R`, `B`, `RUN`), Bearing `G400`.
 
 ## Notes
 
