@@ -15,8 +15,12 @@
 #       Each test is a text file. A line is typed (with RETURN), and the DAI waited for
 #       until it is ready again ; the lines after it starting "= " must then be on the
 #       screen, in that order, below what was typed (trailing spaces ignored). "#" starts
-#       a comment. "! command" runs control.py with that command (load, key ...), "@ n"
-#       waits n seconds. Every test starts from a reset, at BASIC's prompt.
+#       a comment. "! command" runs control.py with that command (tape, wind, key ...),
+#       "@ n" waits n seconds, "> text" types text without waiting for ready ("\n" is
+#       RETURN, "> " alone a space). Every test starts from a reset, at BASIC's prompt,
+#       with the deck empty.
+#
+#       The emulator runs in a new, empty directory : its storage, where saves.dtp goes.
 #
 #       The emulator (default build/dai) is started headless with -control, and stopped at
 #       the end, unless -k (keep) : then one already running is used. With no tests given,
@@ -25,7 +29,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 
-import sys,os,subprocess,time,glob
+import sys,os,subprocess,time,glob,tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -42,6 +46,7 @@ def Screen():
 
 def Start():                                                                       # Reset, past the banner, ready
     Control("reset")
+    Control("tape","-")
     time.sleep(1.5)
     Control("type"," ","-w")
 
@@ -76,6 +81,9 @@ def RunTest(fileName):
         pending,expected = None,[]
         if line.startswith("! "):
             Control(*line[2:].split())
+        elif line.startswith(">"):
+            Control("type",line[2:] if len(line) > 2 else " ")
+            pending = line[2:].replace("\\n","") if len(line) > 2 else None
         elif line.startswith("@ "):
             time.sleep(float(line[2:]))
         else:
@@ -99,7 +107,8 @@ def main():
         tests = sorted(glob.glob(os.path.join(HERE,"*.txt")))
     process = None
     if not keep:
-        process = subprocess.Popen([emulator,"-headless","-control"],stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
+        storage = tempfile.mkdtemp(prefix = "daitests")
+        process = subprocess.Popen([emulator,"-headless","-control"],cwd = storage,stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
         time.sleep(3)
     failed = 0
     try:

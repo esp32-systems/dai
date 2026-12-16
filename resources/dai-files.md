@@ -37,7 +37,7 @@ A checksum starts at $56. For each byte: exclusive OR it in, then rotate left on
 ## What is not in it
 
 The leader, the $55 flag byte and the trailer, which exist only on tape. `.wav` files have those, as sound.
-`../misc/daitape.py` converts either way.
+`source/scripts/daitape.py` converts either way, and `.dtp` composites too.
 
 A BASIC file is the encoded program, not text. A machine code file has no start address; the name or the notes with the
 program usually give it, for example `G7000`.

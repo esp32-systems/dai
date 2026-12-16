@@ -14,7 +14,7 @@
 //      that. A composite is "DTP" $1A, a text length (low first) and "key: value" lines,
 //      then records ; or records with no header at all, so a .dai file is one too. A
 //      directory is its tape files, in name order (numbers in names counted as numbers, so
-//      part-2 comes before part-10). resources/dai-files.md has the layout.
+//      part-2 comes before part-10, and a name before itself with more : x before x-2). resources/dai-files.md has the layout.
 //
 
 #include <string.h>
@@ -165,11 +165,16 @@ static bool _IsTapeFile(const char *name) {
 }
 
 /**
- * @brief      Compare names, runs of digits by their value (part-2 before part-10).
+ * @brief      Compare names without their extensions, runs of digits by their value (part-2
+ *             before part-10), and a name before the same name with more on it (autoroute
+ *             before autoroute-2) ; the extensions only if all that is the same.
  */
 static int _NameCompare(const void *a,const void *b) {
     const char *p = *(const char **)a,*q = *(const char **)b;
-    while (*p != '\0' && *q != '\0') {
+    const char *pe = strrchr(p,'.'),*qe = strrchr(q,'.');
+    if (pe == NULL) pe = p + strlen(p);
+    if (qe == NULL) qe = q + strlen(q);
+    while (p < pe && q < qe) {
         if (isdigit((unsigned char)*p) && isdigit((unsigned char)*q)) {
             unsigned long x = strtoul(p,(char **)&p,10),y = strtoul(q,(char **)&q,10);
             if (x != y) return (x < y) ? -1 : 1;
@@ -179,7 +184,8 @@ static int _NameCompare(const void *a,const void *b) {
             p++;q++;
         }
     }
-    return (unsigned char)*p - (unsigned char)*q;
+    if (p < pe || q < qe) return (p < pe) ? 1 : -1;                                 // The shorter name first
+    return strcasecmp(pe,qe);
 }
 
 /**

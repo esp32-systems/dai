@@ -34,6 +34,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include "dai_tape_local.h"
 #include "cpu_module.h"
 #include "common_module.h"
@@ -120,6 +121,30 @@ bool DAITapeKey(const char *key,char *value,int size) {
             return true;
         }
         p = (*end == '\0') ? end : end + 1;
+    }
+    return false;
+}
+
+/**
+ * @brief      What to type to start the tape : its "boot" (with "\n" as RETURN), else
+ *             LOAD and RUN if the first record is BASIC.
+ *
+ * @return     false if there is nothing known to type.
+ */
+bool DAITapeBootText(char *text,int size) {
+    char boot[256];
+    if (DAITapeKey("boot",boot,sizeof(boot))) {
+        int n = 0;
+        for (const char *p = boot;*p != '\0' && n < size - 1;p++) {
+            if (p[0] == '\\' && p[1] == 'n') { text[n++] = '\n';p++; }
+            else text[n++] = *p;
+        }
+        text[n] = '\0';
+        return n > 0;
+    }
+    if (tape.count > 0 && tape.data[tape.start[0]] == 0x30) {
+        snprintf(text,size,"LOAD\nRUN\n");
+        return true;
     }
     return false;
 }

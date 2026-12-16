@@ -4,3 +4,4 @@
   -originalfont    the DAI's own characters (the default is the Carton font,
                    documents/carton.h)
   -load <tape>     a tape in the deck : .dai .bas .bin .tab, .dtp or a directory
+  -run <tape>      the same, and start it : its boot line, or LOAD and RUN

@@ -18,6 +18,8 @@
 //          -originalfont       The DAI's own characters, not Carton's (documents/carton.h)
 //          -load <tape>        A tape in the deck : a .dai (.bas .bin .tab), a composite
 //                              (.dtp) or a directory, in the storage
+//          -run <tape>         The same, then what starts it typed when BASIC is ready (its
+//                              boot line, or LOAD and RUN for BASIC) ; flat out until then
 //
 
 #include "daipc.h"
@@ -37,6 +39,8 @@ static bool fast = false;
 static bool originalRom = false;
 static bool originalFont = false;
 static const char *tapeName = NULL;
+static bool runTape = false;                                                        // -run : boot it
+static int startState = 0;                                                          // 1 start key sent, 2 booted
 
 /**
  * @brief      Read the command line (the runtime's ; the board has none).
@@ -47,7 +51,27 @@ static void _Options(void) {
         if (strcmp(COMArgument(i),"-originalrom") == 0) originalRom = true;
         if (strcmp(COMArgument(i),"-originalfont") == 0) originalFont = true;
         if (strcmp(COMArgument(i),"-load") == 0 && i + 1 < COMArgumentCount()) tapeName = COMArgument(++i);
+        if (strcmp(COMArgument(i),"-run") == 0 && i + 1 < COMArgumentCount()) { tapeName = COMArgument(++i);runTape = true; }
     }
+}
+
+/**
+ * @brief      -run : past the start screen, then the boot typed once BASIC is ready.
+ *
+ * @return     true while it is still to be done (the DAI is run flat out till then).
+ */
+static bool _Starting(void) {
+    if (!runTape || startState == 2) return false;
+    if (startState == 0) {                                                          // The start screen's key
+        if (cpu8080.totalCycles > 2 * DAI_CLOCK) { DAITypeText((const uint8_t *)" ",1);startState = 1; }
+        return true;
+    }
+    if (!DAIIsReady()) return true;
+    char boot[256];
+    if (DAITapeBootText(boot,sizeof(boot))) DAITypeText((const uint8_t *)boot,strlen(boot));
+    else LOG("Nothing known to type to start the tape");
+    startState = 2;
+    return false;
 }
 
 /**
@@ -78,7 +102,7 @@ int MAINPROGRAM(void) {
     while (COMAppRunning()) {
         CTLUpdate();                                                                // Commands from the PC
         uint64_t now = COMClockMicroseconds();
-        if (fast) next = now;                                                       // Flat out : no waiting.
+        if (fast || _Starting()) next = now;                                        // Flat out : no waiting.
         if (now >= next && !CTLIsPaused()) {
             if (now - next > 10 * FRAME_US) next = now;                             // Too far behind : catch up.
             next += FRAME_US;

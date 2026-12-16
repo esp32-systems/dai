@@ -1,0 +1,26 @@
+# The tape : two programs saved (into saves.dtp), rewound, the second loaded by name
+# past the first, run, then both checked.
+NEW
+10 PRINT "ONE"
+> SAVE "FIRST"\n
+@ 2
+> 
+@ 2
+NEW
+10 PRINT "TWO"
+> SAVE "SECOND"\n
+@ 2
+> 
+@ 2
+! wind 0
+NEW
+LOAD "SECOND"
+= 0FIRST
+= 0SECOND
+RUN
+= TWO
+! wind 0
+> CHECK\n
+@ 4
+= 0FIRST OK
+= 0SECOND OK

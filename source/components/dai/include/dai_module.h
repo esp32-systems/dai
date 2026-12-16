@@ -78,6 +78,7 @@ int DAITapePosition(void);                                                      
 void DAITapeSetPosition(int n);                                                     // 0 rewinds
 bool DAITapeRecord(int n,char *name,int size,uint8_t *type,uint32_t *length);
 bool DAITapeKey(const char *key,char *value,int size);                              // A composite's header
+bool DAITapeBootText(char *text,int size);                                          // What starts it
 void DAITapeSetMotor(bool on);
 bool DAITapeMotor(void);
 bool DAITapeTrap(uint16_t pc);                                                      // Fast mode : true if done

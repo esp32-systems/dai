@@ -27,7 +27,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 
-import sys,os
+import sys,os,re
 
 MAGIC = b"DTP\x1a"
 TAPE_EXTENSIONS = (".dai",".bas",".bin",".tab")
@@ -113,9 +113,14 @@ def ReadTape(fileName):                                                         
         data = data[6+length:]
     return header,Records(data,fileName)
 
+def NameKey(name):                                                                 # The emulator's order (dai_tapeimage.c) :
+    stem,ext = os.path.splitext(name)                                               # numbers by value, x before x-2.
+    parts = re.findall(r"\d+|\D",stem.lower())
+    return ([(0,int(p),"") if p.isdigit() else (1,0,p) for p in parts],ext.lower())
+
 def TapeFiles(path):
     if os.path.isdir(path):
-        names = sorted(n for n in os.listdir(path) if n.lower().endswith(TAPE_EXTENSIONS))
+        names = sorted((n for n in os.listdir(path) if n.lower().endswith(TAPE_EXTENSIONS)),key = NameKey)
         if not names:
             raise TapeError("{0} : no tape files".format(path))
         return [os.path.join(path,n) for n in names]

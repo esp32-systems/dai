@@ -5,6 +5,8 @@
     python3 daitape.py game.wav                 makes game.dai
     python3 daitape.py -o tape.wav a.dai b.dai  several files on one tape
     python3 daitape.py -o new.dai game.wav      choose the output name
+    python3 daitape.py game.dtp                 a composite tape (.dtp) : all its records
+    python3 daitape.py -o game.dtp game.wav     every program in the recording, as one composite
 
 .bas, .bin and .tab files are the same as .dai and work too. A recording with several programs gives
 name-1.dai, name-2.dai and so on. Only programs whose checksums are all right are written.
@@ -176,6 +178,15 @@ def save(path, data, force):
 def name(data):
     return data[4:4 + (data[1] << 8 | data[2])].decode('latin-1')
 
+def tape_files(path):
+    """The records in a tape file : a .dai (.bas .bin .tab) is one, a composite (.dtp) any number."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # (maketape.py is beside this)
+    import maketape
+    if path.lower().endswith('.dtp') or open(path, 'rb').read(4) == maketape.MAGIC:
+        try: return [r.bytes for r in maketape.ReadTape(path)[1]]
+        except maketape.TapeError as e: raise ValueError(str(e))
+    return [open(path, 'rb').read()]
+
 def main():
     import argparse, io
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -188,14 +199,18 @@ def main():
         try:
             if src[0].lower().endswith('.wav'):
                 good, lost = convert(src[0]); stem, ext = os.path.splitext(dst)
-                for k, (t, d) in enumerate(good, 1):
+                if ext.lower() == '.dtp' and good:                                  # One composite of them all
+                    if save(dst, b''.join(d for t, d in good), a.f): print(f'{dst}: {len(good)} records')
+                    good_written = True
+                else: good_written = False
+                for k, (t, d) in enumerate([] if good_written else good, 1):
                     f = stem + (f'-{k}' if len(good) > 1 else '') + ext
                     if save(f, d, a.f): print(f'{f}: {name(d)!r}, {len(d)} bytes')
                 for t, m in lost: print(f'{src[0]} at {t:.1f} s: {m}')
                 if not good: print(src[0] + ': nothing decoded')
                 bad |= bool(lost) or not good
             else:
-                s = encode([open(f, 'rb').read() for f in src]); b = io.BytesIO()
+                s = encode([d for f in src for d in tape_files(f)]); b = io.BytesIO()
                 if sys.byteorder == 'big': s.byteswap()
                 with wave.open(b, 'wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(s.tobytes())
                 if save(dst, b.getvalue(), a.f): print(f'{dst}: {len(s) / RATE:.0f} seconds')
