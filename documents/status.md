@@ -6,16 +6,17 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 | Step | | Where |
 | --- | --- | --- |
-| - | The plan and this file | not yet committed |
+| - | The plan and this file | PR #1 |
+| 1 | The skeleton : hardware layer, runtime, control ; a test pattern, on the PC and the board | PR #1 |
 
-## Step 1, as it stands (branch `skeleton`, not yet committed)
+## Step 1
 
 - Copied from the QL emulator : the environment, the hardware layer (common display usb keyboard hid sound storage), the SDL3 runtime, control, `bin2c.py`, `control.py`, the top `Makefile` and `.gitignore`. `qlpc.h` is `daipc.h`, `qlpc_download` is `daipc_download`, the window is "DAI Runtime System". The QL's parts are gone from the part lists ; the debugger will be taken from `cpu8080/debugger`.
 - `control` keeps the link, the file commands, SHOT, KEY, PAUSE and RESUME (HELLO answers DAICONTROL ; STATUS's typing and ready are 0 until step 6). `control.py` the same.
 - `.gitignore` : `rom-source/build/` is kept (the symbols).
 - `documents/nch.bin` : the character ROM, copied in. Built into the app by `bin2c.py`.
 - `source/apps/dai` : a test pattern, the 16 colours (RGB values chosen from the manual's names) and the 256 characters. Shown right : the left dot is bit 0. The characters use the top 8 or so of their 16 rows.
-- Checked : builds and runs on the PC (headless, `control.py -r shot` and `ls`) ; builds for the board (`make -C source/apps/dai compile`). **Not yet run on the board.**
+- Checked : builds and runs on the PC (headless, `control.py -r shot` and `ls`) ; on the board (flashed, `control.py shot` the same picture as the PC's).
 
 ## What is here already
 

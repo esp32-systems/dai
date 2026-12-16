@@ -228,7 +228,7 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, **(done)** is added after its name, with the date and the pull request : `1. **The skeleton** (done, 20th December 2026, PR #1) : ...`.
 
-1. **The skeleton** : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
+1. **The skeleton** (done, 16th December 2026, PR #1) : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
 2. **The CPU** : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in a pasmo listing refused, for demos and tests) ; the CPU's speed on the board.
 3. **The machine, booting** : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
 4. **The keyboard** : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
