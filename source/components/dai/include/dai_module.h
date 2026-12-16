@@ -30,6 +30,7 @@
 bool DAIInitialise(const uint8_t *fixedRom,const uint8_t *const banks[4],const uint8_t *charRom);
 void DAIReset(void);                                                                // As at power on : RAM cleared
 void DAIRunFrame(void);                                                             // A 50th of a second
+uint64_t DAICycles(void);                                                           // The CPU's, exactly (mid line too)
 uint8_t DAIRead(uint16_t address);                                                  // As the CPU sees it (I/O too)
 void DAIWrite(uint16_t address,uint8_t data);
 uint8_t *DAIGetRAM(void);
@@ -49,6 +50,22 @@ const uint8_t *DAIGetCharRom(void);
 uint8_t DAIReadIO(uint16_t address);
 void DAIWriteIO(uint16_t address,uint8_t data);
 void DAIResetIO(void);
+
+//
+//      The sound and the paddles (dai_sound.c)
+//
+void DAISoundInitialise(void);
+void DAISoundReset(void);
+uint8_t DAISoundRead(uint16_t address);                                             // $FCxx : the 8253
+void DAISoundWrite(uint16_t address,uint8_t data);
+void DAISoundSetVolumes(int port,uint8_t data);                                     // $FD04 (0), $FD05 (1)
+void DAISoundState(uint32_t frequency[3],int volume[4]);                            // For control.py
+void DAIPaddleTrigger(uint8_t outputPort);                                          // $FD01 : a pot's pulse starts
+uint8_t DAIPaddleButtons(void);                                                     // $FD00's bits 4, 5
+void DAIPaddleUpdate(void);                                                         // Each frame : the mouse, gamepads
+void DAIPaddleSet(int pot,int value);                                               // Pots 0-5, 0-255
+int DAIPaddleGet(int pot);
+void DAIPaddleSetButtons(int bits);                                                 // Bit 0 paddle 1, 1 paddle 2
 
 //
 //      The keyboard (dai_keyboard.c) : 8 rows of 7 columns.

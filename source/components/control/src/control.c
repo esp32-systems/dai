@@ -44,6 +44,10 @@
 //      TIMES                       OK <cpu> <video> <frame> <frames> <cycles> : microseconds
 //                                  spent in the CPU, the video and the whole frame, the frames
 //                                  run and the CPU's cycles, since the last TIMES
+//      SOUND                       OK <f0> <f1> <f2> <v0> <v1> <v2> <vn> : each oscillator's
+//                                  square wave in Hz (0 none), and the four volumes, 0-15
+//      PADDLE <pot> <value>        A paddle's pot (0-5) to 0-255 ; pot 6 : the buttons (bit 0
+//                                  paddle 1, bit 1 paddle 2), 0 giving them back to the mouse
 //
 //      The tape's commands come with it.
 //
@@ -315,6 +319,22 @@ static void _Times(void) {
     lastCycles = cpu8080.totalCycles;
 }
 
+static void _Sound(void) {
+    uint32_t f[3];
+    int v[4];
+    DAISoundState(f,v);
+    _Reply("OK");
+    for (int i = 0;i < 3;i++) _AddText(" %u",(unsigned)f[i]);
+    for (int i = 0;i < 4;i++) _AddText(" %u",(unsigned)v[i]);
+}
+
+static void _Paddle(void) {
+    uint32_t pot,value;
+    if (!_Number(1,&pot) || !_Number(2,&value) || pot > 6) { _Error("arguments",0);return; }
+    if (pot == 6) DAIPaddleSetButtons(value); else DAIPaddleSet(pot,value);
+    _Reply("OK");
+}
+
 static void _Peek(void) {
     uint32_t address,count;
     if (!_Number(1,&address) || !_Number(2,&count) || count > MAX_DATA) { _Error("arguments",0);return; }
@@ -426,6 +446,8 @@ static void _Execute(void) {
     else if (strcmp(word,"PEEK") == 0) _Peek();
     else if (strcmp(word,"POKE") == 0) _Poke();
     else if (strcmp(word,"TIMES") == 0) _Times();
+    else if (strcmp(word,"SOUND") == 0) _Sound();
+    else if (strcmp(word,"PADDLE") == 0) _Paddle();
     else if (strcmp(word,"TAPE") == 0) _Tape();
     else if (strcmp(word,"WIND") == 0) _Wind();
     else if (strcmp(word,"RECORDS") == 0) _Records();

@@ -8,5 +8,6 @@
   -run <tape>      the same, and start it : its boot line, or LOAD:RUN
   -type <text>     typed once BASIC is ready (after -run's boot) : \n is RETURN
 
-  F12 the tape menu, F8 the tape popup, F10 the debugger. The menu's choices
+  F12 the tape menu, F8 the tape popup, F10 the debugger, F11 held : warp
+  (flat out). The menu's choices
   are kept in dai.cfg ; the options above are used over it.

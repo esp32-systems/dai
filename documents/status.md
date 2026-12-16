@@ -17,19 +17,20 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 7 | The tape, fast mode : the deck, its position, the motor, the traps ; `LOAD`, `SAVE`, `CHECK`, the monitor's R / W ; `tape.txt` passing | PR #6 |
 | 8 | The composite tape : every game one `.dtp` (or one per version), the originals in `resources/games/original.zip` ; `maketape.py set`, `daitape.py` and `.dtp` ; `documents/tapeformat.md` ; a `readme.md` for each game (`gamereadmes.py`), `testgames.sh` | PR #6 |
 | 9 | The tape menu (F12), the tape popup (F8), `dai.cfg`, `-speed` (2, 4, 16, unlimited), `-load`, `-run`, `-type` ; the tests at 16MHz | PR #6 |
+| 10 | Sound : the 8253, the noise, the volumes, stereo (heard right on the PC and the board) ; paddles from the mouse and gamepads ; F11 warp ; `control.py sound`, `paddle` ; `sound.txt` | PR #8 |
 
-All of PRs #1-#6 are merged into `main` (steps 7-9 in #6, from `tape`). Work goes on in a branch from `main`, pushed as a PR and merged into `main` when done ("upload when handy").
+All of PRs #1-#8 are merged into `main` (steps 7-9 in #6, 10 in #8). Work goes on in a branch from `main`, pushed as a PR and merged into `main` when done ("upload when handy").
 
-## Where it stopped (16th December 2026, night) : steps 7, 8 and 9 done
+## Where it stopped (16th December 2026, night) : steps 7 to 10 done
 
-Next is step 10, sound and paddles. Notes from 7-9 :
+Next is step 11, timing. Notes from 10 : the 8253 counts by `DAICycles()` (exact, mid line), as a paddle's pulse is only 49-304 counts ; the ROM's volume under `ENVELOPE 0 15` is 14 (15 x 15 / 16). The mouse, gamepads as paddles and F11 are not yet tried by hand. Notes from 7-9 :
 
 - **Boot lines** : BASIC games are started with `LOAD:RUN` on one line, as their notes give it. Pacman checks the cursor is where LOAD left it (the distance from the cursor to its line's mode byte, $029A) and crashes if not, so `LOAD` then `RUN` on two lines fails.
 - Aliens' BASIC calls its code at $8800 without loading it : its boot reads it from the monitor first (`LOAD`, `UT`, `R`, `B`, `RUN`). Breakout and Acrobates are BASIC saved as machine code at $029B (`UT`, `R`, `B`, `RUN`), Bearing `G400`. The other multi-part boots are untried : the user tries them with `resources/games/testgames.sh`.
 - `dairunner_sd` keeps its loose files : that version loads from SD-DOS.
 - Typing : the ROM's wait for a space (SAVE, CHECK) counts as a wait for a key, so the space isn't held back ten seconds.
 - `dai.cfg` keeps the command line's options too, once the menu changes anything (as `ql.cfg` does).
-- Breakout, Acrobates and Bearing need a paddle : step 10.
+- Breakout, Acrobates and Bearing need a paddle : the mouse, since step 10.
 
 ### Rules the user gave (see also the memory)
 

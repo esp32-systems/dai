@@ -341,6 +341,10 @@ def Main():
                                 put it in, at its start ; "-" empties the deck
   wind <n>                      wind the tape to before record n (0 rewinds)
   records                       the records on the tape : number, type, length, name
+  sound                         the sound : each oscillator's frequency, and the volumes
+  paddle <pot> <value>          a paddle's pot (0-5, 0-2 paddle 1) to 0-255 (decimal) ;
+                                paddle buttons <0-3> : bit 0 paddle 1, bit 1 paddle 2 (0 :
+                                the mouse's again)
   times [seconds]               where the time goes over a few seconds (default 5) : the CPU,
                                 the video, the rest, and the speed reached
   pause / resume                stop and start the DAI
@@ -458,6 +462,16 @@ def Run(c,words,args):
         Need(words,2,999,"poke <address> <byte> ...")
         data = bytes(Number(w) & 0xFF for w in words[1:])
         c.link.Command("POKE","{0:X}".format(Number(words[0])),Hex(data))
+    elif command == "sound":
+        Need(words,0,0,"sound")
+        v = [int(x) for x in c.link.Command("SOUND").split()]
+        for i in range(3):
+            print("oscillator {0} : {1}, volume {2}".format(i,"{0}Hz".format(v[i]) if v[i] else "silent",v[3 + i]))
+        print("noise : volume {0}".format(v[6]))
+    elif command == "paddle":
+        Need(words,2,2,"paddle <pot> <value> | paddle buttons <0-3>")
+        pot = 6 if words[0] == "buttons" else int(words[0])
+        c.link.Command("PADDLE","{0:X}".format(pot),"{0:X}".format(int(words[1])))
     elif command == "times":
         Need(words,0,1,"times [seconds]")
         c.link.Command("TIMES")
