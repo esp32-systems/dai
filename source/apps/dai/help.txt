@@ -1,1 +1,3 @@
-  (the DAI's own options come with the machine : step 3 of the plan on)
+  -fast            run flat out
+  -originalrom     the DAI's own fixed ROM (the default is patched : its start
+                   screen dark blue, "DAI Personal Computer" centred)

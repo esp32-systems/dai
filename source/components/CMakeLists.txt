@@ -15,7 +15,7 @@
 #
 # *******************************************************************************************
 
-set(LIBRARY_PARTS common display usb keyboard hid sound storage control)
+set(LIBRARY_PARTS common display usb keyboard hid sound storage cpu8080 control ticc daivideo dai)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)
