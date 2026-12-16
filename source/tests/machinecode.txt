@@ -1,0 +1,4 @@
+# Machine code : poked, run by CALLM, its result read back.
+POKE #400,#3E:POKE #401,#2A:POKE #402,#32:POKE #403,#00:POKE #404,#05:POKE #405,#C9
+CALLM #400:PRINT PEEK(#500)
+=  42

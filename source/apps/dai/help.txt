@@ -1,0 +1,5 @@
+  -fast            run flat out
+  -originalrom     the DAI's own fixed ROM (the default is patched : its start
+                   screen dark blue, "DAI Personal Computer" centred)
+  -originalfont    the DAI's own characters (the default is the Carton font,
+                   documents/carton.h)
