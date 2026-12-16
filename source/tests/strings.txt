@@ -1,0 +1,10 @@
+# Strings.
+A$="DAI PERSONAL":PRINT LEFT$(A$,3);"/";RIGHT$(A$,4);"/";MID$(A$,5,3)
+# (MID$ counts from 0 on the DAI)
+= DAI/ONAL/ERS
+PRINT LEN(A$),ASC("A"),CHR$(66)
+=  12          65         B
+PRINT VAL("12.5")*2,STR$(42)
+=  25.0        42.0
+B$="":FOR I=1 TO 5:B$=B$+CHR$(64+I):NEXT:PRINT B$
+= ABCDE

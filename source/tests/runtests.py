@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+# *******************************************************************************************
+# *******************************************************************************************
+#
+#       Name :      runtests.py
+#       Purpose :   Run the DAI tests in source/tests, headless, checking the screen.
+#       Date :      16th December 2026
+#       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+#
+# *******************************************************************************************
+# *******************************************************************************************
+#
+#       python3 runtests.py [-e <emulator>] [-k] [test.txt ...]
+#
+#       Each test is a text file. A line is typed (with RETURN), and the DAI waited for
+#       until it is ready again ; the lines after it starting "= " must then be on the
+#       screen, in that order, below what was typed (trailing spaces ignored). "#" starts
+#       a comment. "! command" runs control.py with that command (load, key ...), "@ n"
+#       waits n seconds. Every test starts from a reset, at BASIC's prompt.
+#
+#       The emulator (default build/dai) is started headless with -control, and stopped at
+#       the end, unless -k (keep) : then one already running is used. With no tests given,
+#       all the .txt files here are run. The exit status is the number that failed.
+#
+# *******************************************************************************************
+# *******************************************************************************************
+
+import sys,os,subprocess,time,glob
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+CONTROL = [sys.executable,"-I",os.path.join(ROOT,"source","scripts","control.py"),"-r"]
+
+def Control(*args,check = True,timeout = 60):
+    r = subprocess.run(CONTROL + list(args),capture_output = True,text = True,timeout = timeout)
+    if check and r.returncode != 0:
+        raise RuntimeError("control.py {0} : {1}".format(" ".join(args),(r.stderr or r.stdout).strip()))
+    return r.stdout
+
+def Screen():
+    return [l.rstrip() for l in Control("screen").split("\n")]
+
+def Start():                                                                       # Reset, past the banner, ready
+    Control("reset")
+    time.sleep(1.5)
+    Control("type"," ","-w")
+
+def RunTest(fileName):
+    Start()
+    failures = []
+    pending = None                                                                  # The line typed, and the
+    expected = []                                                                   # lines expected after it.
+    def Check():
+        if pending is None:
+            return
+        screen = Screen()
+        start = 0                                                                   # Below the line typed (its last
+        for i,line in enumerate(screen):                                            # appearance), in order.
+            if line.startswith("*" + pending[:30].rstrip()):
+                start = i + 1
+        for e in expected:
+            for i in range(start,len(screen)):
+                if screen[i] == e:
+                    start = i + 1
+                    break
+            else:
+                failures.append("after {0!r} : {1!r} not on the screen".format(pending,e))
+    for raw in open(fileName,encoding = "utf-8"):
+        line = raw.rstrip("\n")
+        if line.strip() == "" or line.startswith("#"):
+            continue
+        if line.startswith("= "):
+            expected.append(line[2:].rstrip())
+            continue
+        Check()
+        pending,expected = None,[]
+        if line.startswith("! "):
+            Control(*line[2:].split())
+        elif line.startswith("@ "):
+            time.sleep(float(line[2:]))
+        else:
+            Control("type",line + "\\n","-w","-t","60")
+            pending = line
+    Check()
+    return failures
+
+def main():
+    args = sys.argv[1:]
+    emulator,keep,tests = os.path.join(ROOT,"build","dai"),False,[]
+    while args:
+        a = args.pop(0)
+        if a == "-e" and args:
+            emulator = args.pop(0)
+        elif a == "-k":
+            keep = True
+        else:
+            tests.append(a)
+    if not tests:
+        tests = sorted(glob.glob(os.path.join(HERE,"*.txt")))
+    process = None
+    if not keep:
+        process = subprocess.Popen([emulator,"-headless","-control"],stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
+        time.sleep(3)
+    failed = 0
+    try:
+        for t in tests:
+            failures = RunTest(t)
+            print("{0:<24} {1}".format(os.path.basename(t),"ok" if not failures else "FAILED"))
+            for f in failures:
+                print("    " + f)
+            failed += 1 if failures else 0
+    finally:
+        if process is not None:
+            process.terminate()
+            process.wait()
+    print("{0} of {1} passed".format(len(tests) - failed,len(tests)))
+    sys.exit(failed)
+
+if __name__ == "__main__":
+    main()
