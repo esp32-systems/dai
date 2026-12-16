@@ -1,7 +1,12 @@
-  -fast            run flat out
+  -speed <s>       the 8080 at 2 (MHz, the DAI's), 4, 16, or unlimited (flat out)
+  -fast            the same as -speed unlimited
   -originalrom     the DAI's own fixed ROM (the default is patched : its start
                    screen dark blue, "DAI Personal Computer" centred)
   -originalfont    the DAI's own characters (the default is the Carton font,
                    documents/carton.h)
   -load <tape>     a tape in the deck : .dai .bas .bin .tab, .dtp or a directory
-  -run <tape>      the same, and start it : its boot line, or LOAD and RUN
+  -run <tape>      the same, and start it : its boot line, or LOAD:RUN
+  -type <text>     typed once BASIC is ready (after -run's boot) : \n is RETURN
+
+  F12 the tape menu, F8 the tape popup, F10 the debugger. The menu's choices
+  are kept in dai.cfg ; the options above are used over it.

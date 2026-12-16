@@ -19,4 +19,6 @@ void DAIVideoStartFrame(void);
 bool DAIVideoBlanking(int line);                                                    // The page blanking signal (IN7)
 void DAIVideoLine(int line);                                                        // The beam has passed this line
 void DAIVideoEndFrame(void);
-void DAIVideoRedraw(void);                                                          // All of it again, next frame
+void DAIVideoRedraw(void);
+void DAIVideoSetCharRom(const uint8_t *charRom);                                    // Another font : all drawn again
+const uint8_t *DAIVideoGetCharRom(void);                                                          // All of it again, next frame

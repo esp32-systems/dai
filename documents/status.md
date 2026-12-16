@@ -14,42 +14,19 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 5 | The debugger on F10 : registers, flags, step, step over, breakpoints, the stack, the ROM bank ; control works while stopped | PR #4 |
 | 6 | `control.py` type, screen, ready, regs, peek, poke, reset ; `source/tests/runtests.py`, 5 BASIC tests passing headless. The ROM source split into `bank0` to `bank3` | PR #4 |
 | - | The Carton font (`documents/carton.h`, `scripts/makefont.py`) the default character ROM, `-originalfont` ; the debugger's memory as single bytes, the stack as a column growing down | PR #5 |
+| 7 | The tape, fast mode : the deck, its position, the motor, the traps ; `LOAD`, `SAVE`, `CHECK`, the monitor's R / W ; `tape.txt` passing | PR #6 |
+| 8 | The composite tape : every game one `.dtp` (or one per version), the originals in `resources/games## Where it stopped (16th December 2026, night) : steps 7, 8 and 9 done
 
-All of PRs #1-#5 are merged into `main` ; the branches are deleted. **Work goes on in branch `tape`** (from `main`), to be pushed as one PR per step and **merged into `main` after each step** (asked for : "do 9 10 11 12, merge to the repo after each").
+Next is step 10, sound and paddles. Notes from 7-9 :
 
-## Where it stopped (16th December 2026, evening) : step 7 nearly done, step 8 begun
+- **Boot lines** : BASIC games are started with `LOAD:RUN` on one line, as their notes give it. Pacman checks the cursor is where LOAD left it (the distance from the cursor to its line's mode byte, $029A) and crashes if not, so `LOAD` then `RUN` on two lines fails.
+- Aliens' BASIC calls its code at $8800 without loading it : its boot reads it from the monitor first (`LOAD`, `UT`, `R`, `B`, `RUN`). Breakout and Acrobates are BASIC saved as machine code at $029B (`UT`, `R`, `B`, `RUN`), Bearing `G400`. The other multi-part boots are untried : the user tries them with `resources/games/testgames.sh`.
+- `dairunner_sd` keeps its loose files : that version loads from SD-DOS.
+- Typing : the ROM's wait for a space (SAVE, CHECK) counts as a wait for a key, so the space isn't held back ten seconds.
+- `dai.cfg` keeps the command line's options too, once the menu changes anything (as `ql.cfg` does).
+- Breakout, Acrobates and Bearing need a paddle : step 10.
 
-Committed on `tape` (not pushed) : `a5ffbcf` the deck, its images and the traps ; `8f643c3` the plan with real mode (old step 10) dropped ; then **a work in progress commit** ("Step 7 to finish, step 8 begun"), not all of it checked :
-
-| File | What |
-| --- | --- |
-| `source/components/dai/src/dai_tapeimage.c` | Directory order : names compared without their extensions, so `autoroute.dai` comes before `autoroute-2.bin` |
-| `source/components/dai/src/dai_tape.c`, `include/dai_module.h` | `DAITapeBootText` : a tape's `boot` (`\n` as RETURN), else `LOAD`/`RUN` if its first record is BASIC |
-| `source/apps/dai/main.c`, `help.txt` | `-run <tape>` : the tape in, the start key, then its boot typed when ready ; flat out until then |
-| `source/components/storage/src/fileio/changedir.c` | Paths up to 128 (were 64 for the directory, 32 for a name : the reader check failed on four game files with paths of 99-102 characters). **Not re-checked yet.** |
-| `source/scripts/daitape.py` | Moved from `resources/` ; `.dtp` both ways (a composite in, all its records on the recording ; `-o x.dtp` out, one composite). Checked : two files to a `.wav` and back, the same records |
-| `source/scripts/maketape.py` | `NameKey` : the emulator's directory order |
-| `source/scripts/games.py` | A list of the 60 games (composites, and directories of parts with none) ; one chosen is run in a window by `-run`, on a copy in `source/runtime/storage/games` (so a SAVE never changes `resources/`). For the user to check games by hand ("i should check them manually locally") |
-| `source/tests/runtests.py`, `tape.txt` | The emulator in a new empty directory, the deck emptied before each test, `> text` types without waiting. `tape.txt` : SAVE two, wind 0, LOAD "SECOND" past the first, RUN, CHECK. **Not run yet** : the one run had the connection closed in `arithmetic.txt` (not seen again by hand : probably another emulator on the port) |
-| `.gitignore` | `source/runtime/storage/` |
-| `resources/dai-files.md` | daitape's new place |
-
-Checked by hand on the PC (fast mode) :
-
-- `LOAD` (Barricade, BASIC), the monitor's `UT`/`R`/`G9C5` (Asteroids), `SAVE` (it asks for a space first, as a DAI does) into `saves.dtp` with no tape in, `LOAD "SECOND"` reading past `FIRST`, `CHECK` (both OK), `-run` (Asteroids).
-- The multi-part games from their directories : **Space Invader** (the bootstrap loads the other two by itself, the game starts), **Aliens** (at its title, loads its code after SPACE), **Autoroute** (the BASIC loads, then says to type `UT`, `Z3`, `R` for part 2, then `R`, `B`, `RUN100` : a `boot` line for its composite).
-- The monitor's wait for a key (`UtilityScanKeyboard`, bank 3) is now "ready" too : typing into the monitor lost characters before.
-- Barricade also loaded and run on the board (asked for).
-
-### To finish step 7
-
-1. Run `python3 -I source/tests/runtests.py` (six tests with `tape.txt`). No other emulator may be using the control port.
-2. The reader check : every tape file in `resources/games/` (171) put in the deck (`control.py -r tape <file>`), its record count against `maketape.py list` ; four had failed on the path length, fixed above. The script used was `allgames.py` in the session's scratchpad (gone) : the first half of it, without the boots (the boots, 15 seconds each at real speed, were too slow : don't).
-3. Commit ; push `tape` ; PR ; merge into `main` ; mark step 7 done in `plan.md` (section 5) and here.
-
-### Step 8, then
-
-- The composites of the multi-part games, with `title`, `boot` and `part N` lines, by `maketape.py make` : the real multi-part ones are **Super Mystery House** (`-01` to `-06`, and the older Mystery House `-50-1` to `-50-4` : two tapes), **Transat 45** (code, BASIC, code), **Aliens**, **Autoroute** (boot `LOAD\nRUN\nUT\nZ3\nR\nR\nB\nRUN100\n`, to be tried), **Dairunner** and **dairunner_sd** (order and the level files in their notes), **Space Invader** (`LOAD\nRUN\n`), **Roulette Casino** (BASIC then two code parts), **Traqueur** (nine : code, two BASIC, code, four arrays). `files.md` gives each part's original name, with its BTA/STA/LAD. Not multi-part, only versions side by side (leave as they are, or one composite each) : Phoenix (five versions), Mastermind, mastermind_53, mastermind_fgt, Rubik's Cube (two), Envahisseurs (`.bas` and `.dai` the same), Pigeon Agile (one `.dai`).
+o code parts), **Traqueur** (nine : code, two BASIC, code, four arrays). `files.md` gives each part's original name, with its BTA/STA/LAD. Not multi-part, only versions side by side (leave as they are, or one composite each) : Phoenix (five versions), Mastermind, mastermind_53, mastermind_fgt, Rubik's Cube (two), Envahisseurs (`.bas` and `.dai` the same), Pigeon Agile (one `.dai`).
 - `documents/tapeformat.md` (the format for other tools : can be `resources/dai-files.md`'s composite section, moved and pointed to).
 - Then steps 9-12 as the plan has them.
 

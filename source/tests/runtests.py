@@ -10,7 +10,7 @@
 # *******************************************************************************************
 # *******************************************************************************************
 #
-#       python3 runtests.py [-e <emulator>] [-k] [test.txt ...]
+#       python3 runtests.py [-e <emulator>] [-s <speed>] [-k] [test.txt ...]
 #
 #       Each test is a text file. A line is typed (with RETURN), and the DAI waited for
 #       until it is ready again ; the lines after it starting "= " must then be on the
@@ -22,7 +22,8 @@
 #
 #       The emulator runs in a new, empty directory : its storage, where saves.dtp goes.
 #
-#       The emulator (default build/dai) is started headless with -control, and stopped at
+#       The emulator (default build/dai) is started headless with -control, at -s's speed
+#       (default 16 : MHz, or 2, 4, unlimited), and stopped at
 #       the end, unless -k (keep) : then one already running is used. With no tests given,
 #       all the .txt files here are run. The exit status is the number that failed.
 #
@@ -94,11 +95,13 @@ def RunTest(fileName):
 
 def main():
     args = sys.argv[1:]
-    emulator,keep,tests = os.path.join(ROOT,"build","dai"),False,[]
+    emulator,keep,tests,speed = os.path.join(ROOT,"build","dai"),False,[],"16"
     while args:
         a = args.pop(0)
         if a == "-e" and args:
             emulator = args.pop(0)
+        elif a == "-s" and args:
+            speed = args.pop(0)
         elif a == "-k":
             keep = True
         else:
@@ -108,7 +111,7 @@ def main():
     process = None
     if not keep:
         storage = tempfile.mkdtemp(prefix = "daitests")
-        process = subprocess.Popen([emulator,"-headless","-control"],cwd = storage,stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
+        process = subprocess.Popen([emulator,"-headless","-control","-speed",speed],cwd = storage,stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL)
         time.sleep(3)
     failed = 0
     try:

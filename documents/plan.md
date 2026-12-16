@@ -207,7 +207,7 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 - **The tape menu** (F12, a popup) : the deck (a file or a directory from the storage), its records and position, rewind, wind to a record, the speed, reset, reset and run (`boot`). Over the DAI's screen, the DAI stopped while it is open, the commit bottom right. Choices kept in `dai.cfg`.
 - **The tape popup** (F8) : choose what is in the deck, and the position, without the whole menu.
 - **The debugger** (F10, always) : registers (AF BC DE HL SP PC, flags, interrupt enable, ROM bank), Z80-mnemonic disassembly, memory, step, step over, breakpoint, reset, Tab for the DAI's screen.
-- **Speed** : the 8080 at **2MHz (the default)**, 4MHz, or **unlimited**. `-speed 2|4|unlimited` (`-fast`), the menu, `dai.cfg`. The frame stays 50Hz. Flat out while the motor runs in fast mode, until "ready" for `-load`, and through the ROM's RAM test.
+- **Speed** : the 8080 at **2MHz (the default)**, 4MHz, 16MHz (asked for, for testing : the tests run at it) or **unlimited**. `-speed 2|4|16|unlimited` (`-fast`), the menu, `dai.cfg`. The frame stays 50Hz. Flat out while the motor runs in fast mode, until "ready" for `-load`, and through the ROM's RAM test.
 - **Paddles** : gamepads (or the mouse on the PC) as the pots, timed through oscillator 0 as `RunPdl` expects ; the buttons on $FD00 bits 4, 5. In the base machine because some games need one (ACROBATE, BEARING, BREAKOUT, BOMBARDIER), but after the tape.
 - **Later, not the base machine** (in `limits.md` until done) : the AMD 9511 (the ROM finds none and uses its software maths, so nothing needs it), RS232 (TCP / UEXT, as the QL's SER1), the 8255 and the DCE bus, the X-bus ROM at $F000 and **SD-DOS** (`resources/sddos.md` : its ROM source is here, and its Arduino half could be emulated on the 8255 as a directory, which would be the DAI's disk), memory sizes under 48K, a second deck.
 
@@ -232,7 +232,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 6. *control.py* : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
 7. *The tape, fast mode* : records, the deck and its position, the motor, the traps ; single `.dai` files and directories. `LOAD`, `SAVE`, `LOADA`, `SAVEA`, `CHECK`, the monitor's R / W, `LOAD "NAME"` searching. BASIC games from `resources/games/` load and run ; then the multi-part ones from directories : `space invader` (a bootstrap loading the rest), `aliens`, `autoroute`, `dairunner`.
 8. *The composite tape* : `.dtp` read and written, `maketape.py`, `daitape.py` learning `.dtp`, `documents/tapeformat.md`. The multi-part games made into composites with their `boot` lines, and run by `-run`.
-9. **The tape menu** (F12), the tape popup (F8), `dai.cfg`, `-load`, `-run`, `-type`.
+9. *The tape menu* (F12), the tape popup (F8), `dai.cfg`, `-load`, `-run`, `-type`.
 10. **Sound** : the 8253, the noise, the volumes, stereo. `SOUND`, `NOISE`, `ENVELOPE` checked by ear and by a test harness. **Paddles.**
 11. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual : there is no real machine to compare with), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
 12. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.

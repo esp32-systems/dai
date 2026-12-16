@@ -142,6 +142,24 @@ void DAISetBank(int n) {
     bankRom = bankRoms + bank * DAI_ROM_BANK_SIZE;
 }
 
+/**
+ * @brief      Another fixed ROM ($C000-$DFFF) : the DAI should be reset after.
+ */
+void DAISetFixedRom(const uint8_t *fixed) {
+    memcpy(fixedRom,fixed,DAI_ROM_FIXED_SIZE);
+}
+
+/**
+ * @brief      Another character ROM : the screen is drawn again with it.
+ */
+void DAISetCharRom(const uint8_t *chars) {
+    DAIVideoSetCharRom(chars);
+}
+
+const uint8_t *DAIGetCharRom(void) {
+    return DAIVideoGetCharRom();
+}
+
 int DAIGetBank(void) {
     return bank;
 }
