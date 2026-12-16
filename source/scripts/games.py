@@ -13,7 +13,7 @@
 #       python3 games.py [-originalfont] [-originalrom] [number|name ...]
 #
 #       With nothing else, lists the games (each composite tape, and each directory of
-#       parts with no composite) and asks for a number. A number, or part of a name, runs
+#       parts with no composite) and asks for a number. A number, or a name (or part of one), runs
 #       that one. The games are copied first into source/runtime/storage/games (the
 #       runtime's storage), so that a SAVE changes the copy, never resources/games ; then
 #       build/dai is run there with -run, which starts the game when BASIC is ready.
@@ -62,7 +62,8 @@ def main():
     def Find(text):
         if text.isdigit() and 1 <= int(text) <= len(games):
             return games[int(text) - 1]
-        match = [g for g in games if text.lower() in g[0].lower()]
+        exact = [g for g in games if text.lower() in (g[0].lower(),os.path.basename(g[0]).lower())]
+        match = exact or [g for g in games if text.lower() in g[0].lower()]
         return match[0] if match else None
     for text in chosen:
         game = Find(text)
