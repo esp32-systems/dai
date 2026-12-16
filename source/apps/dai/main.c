@@ -20,6 +20,9 @@
 #include "daipc.h"
 #include "cpu_module.h"
 #include "dai_module.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 #include <string.h>
 
 extern const uint8_t characterRom[],fixedRom[],fixed_patchedRom[],bank1Rom[],bank2Rom[];  // Made by bin2c.py
@@ -57,6 +60,9 @@ int MAINPROGRAM(void) {
         return 1;
     }
     DAIInitialise(originalRom ? fixedRom : fixed_patchedRom,bank1Rom,bank2Rom,characterRom);
+    #ifdef CPU_DEBUGGER
+    DBGSetIdle(CTLUpdate);                                                          // control.py, while it is stopped
+    #endif
     LOG("DAI running, 48K");
     uint64_t next = COMClockMicroseconds(),busy = 0,cycles = cpu8080.totalCycles,timed = next;
     uint32_t frames = 0;

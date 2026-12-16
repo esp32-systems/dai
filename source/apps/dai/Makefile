@@ -1,5 +1,6 @@
 include ../../environment/system.make
 APPNAME = dai
+CPU_DEBUGGER = 1                                                                # The 8080 debugger, on F10
 #
 #       The firmware's ROMs (rom-source/fixed.bin, fixed_patched.bin, bank1.bin, bank2.bin :
 #       built from the source there, and committed) and the character ROM (documents/character.bin)

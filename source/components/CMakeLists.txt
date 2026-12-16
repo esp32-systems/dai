@@ -32,8 +32,7 @@ endforeach()
 #
 #
 #       The 8080 debugger, only in applications that ask for it : CPU_DEBUGGER = 1 in the
-#       application's Makefile, which board.make passes in the environment. (Once cpu8080 has
-#       it : step 5 of the plan.)
+#       application's Makefile, which board.make passes in the environment.
 #
 set(CPU_DEBUGGER "$ENV{CPU_DEBUGGER}")
 if (EXISTS ${CMAKE_CURRENT_LIST_DIR}/cpu8080/debugger)

@@ -22,6 +22,7 @@
 //
 
 #include <string.h>
+#include <stdio.h>
 #include "dai_module.h"
 #include "ticc_module.h"
 #include "daivideo_module.h"
@@ -74,9 +75,20 @@ static inline uint8_t _Fetch(uint16_t a) {
 #define CPU_READ8(a)        _Read(a)
 #define CPU_FETCH8(a)       _Fetch(a)
 #define CPU_WRITE8(a,d)     _Write(a,d)
-#define CPU_PEEK8(a)        (((a) < 0xF000) ? _Read(a) : 0xFF)
+#define CPU_PEEK8(a)        (((a) < 0xF000 || ((a) >> 8) == 0xF8) ? _Read(a) : 0xFF)   // Memory, and the stack RAM : not I/O
 #define CPU_INTERRUPT_ACK() TICCAcknowledge()
 #include "cpu_execute.h"
+
+#ifdef CPU_DEBUGGER
+/**
+ * @brief      The debugger's line about the machine : the ROM bank, and the reset mapping.
+ */
+static const char *_DebuggerInfo(void) {
+    static char text[24];
+    snprintf(text,sizeof(text),"Bank %d%s",DAIGetBank(),resetMapping ? " Reset" : "");
+    return text;
+}
+#endif
 
 /**
  * @brief      Set up the machine.
@@ -94,6 +106,10 @@ bool DAIInitialise(const uint8_t *fixed,const uint8_t *bank1,const uint8_t *bank
     memcpy(bankRoms + 0x2000,bank2,0x2000);
     DAIVideoInitialise(ram,charRom);
     DAIReset();
+    #ifdef CPU_DEBUGGER
+    DBGSetInfo(_DebuggerInfo);
+    DBGSetReset(DAIReset);
+    #endif
     return true;
 }
 
