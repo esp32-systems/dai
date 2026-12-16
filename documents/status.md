@@ -45,7 +45,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 | Where | What |
 | --- | --- |
-| `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank1.bin`, `bank2.bin` and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
+| `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank0.bin` to `bank3.bin` (and `fixed_patched.bin`) and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
 | `resources/hardware.md` | The hardware, from the manual, the firmware and the schematics. The plan relies on it. |
 | `resources/dai-files.md` | The `.dai` / `.bas` / `.bin` / `.tab` file layout and its checksum. |
 | `resources/daitape.py` | `.dai` to `.wav` and back, several programs to one recording. To move to `source/scripts/`. |

@@ -217,8 +217,8 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 ## 4. The ROMs
 
-- **Firmware V1.1**, built from `rom-source/` (`make` there rebuilds the three images and checks their SHA-256 against the originals). The app uses the committed `rom-source/fixed.bin`, `bank1.bin`, `bank2.bin` through `bin2c.py`, so building the emulator needs neither pasmo nor the originals.
-- **The two bank ROMs are not split.** Each is one real 8K chip. Joined, `bank1.bin` then `bank2.bin`, they make one 16K array in which bank n starts at n x $1000, so the bank at $E000 is `banks + (fd06 >> 6) * 0x1000` : one pointer, changed when $FD06 is written. (MAME's four 4K files, and `rom-source/`'s four pieces, are not needed here : the source is in four only because pasmo has no `phase`.)
+- **Firmware V1.1**, built from `rom-source/` (`make` there rebuilds the five images and checks their SHA-256 against the originals). The app uses the committed `rom-source/fixed.bin`, `fixed_patched.bin`, `bank0.bin` to `bank3.bin` through `bin2c.py`, so building the emulator needs neither pasmo nor the originals.
+- **The four banks, one each** (changed 16th December 2026, asked for) : `rom-source/bank0/` to `bank3/` and `bank0.bin` to `bank3.bin`, 4K each, as MAME's `dai00` to `dai03`. On the board two banks share an 8K chip. The emulator joins them into one 16K array in which bank n starts at n x $1000, so the bank at $E000 is `banks + (fd06 >> 6) * 0x1000` : one pointer, changed when $FD06 is written.
 - **The character ROM** `nch.bin`, copied from `/aux/claude/old/daibasic/roms/` into `documents/` as `character.bin`.
 - `romsymbols.py` makes `dai_symbols.h` from `rom-source/build/*.sym` : the names the emulator uses (the tape routines, the line input, the keyboard buffer, `screenBottom`, `programStart` ...). A change to the ROM source moves them with it.
 - `dai.rom` / `-rom` on the storage replacing them, as `ql.rom` does : later, if a V1.0 or patched ROM is wanted (the traps would then be found by pattern, not symbols).

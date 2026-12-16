@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      $0000-$BFFF RAM (48K), $C000-$DFFF the fixed ROM, $E000-$EFFF ROM bank 0-3 (bits 6-7
-//      of $FD06 : bank1.bin then bank2.bin, joined, so bank n is at n * $1000), $F000-$FFFF
+//      of $FD06 : bank0.bin to bank3.bin, joined, so bank n is at n * $1000), $F000-$FFFF
 //      the devices (dai_io.c).
 //
 //      At reset the 8080 starts at $0000, but the hardware turns the top two address lines
@@ -94,16 +94,14 @@ static const char *_DebuggerInfo(void) {
  * @brief      Set up the machine.
  *
  * @param      fixedRom   The fixed ROM, 8K (rom-source/fixed.bin)
- * @param      bank1Rom   Banks 0 and 1, 8K (bank1.bin)
- * @param      bank2Rom   Banks 2 and 3, 8K (bank2.bin)
+ * @param      banks      Banks 0 to 3, 4K each (bank0.bin to bank3.bin)
  * @param      charRom    The character ROM, 4K (documents/character.bin)
  *
  * @return     true
  */
-bool DAIInitialise(const uint8_t *fixed,const uint8_t *bank1,const uint8_t *bank2,const uint8_t *charRom) {
+bool DAIInitialise(const uint8_t *fixed,const uint8_t *const banks[4],const uint8_t *charRom) {
     memcpy(fixedRom,fixed,DAI_ROM_FIXED_SIZE);
-    memcpy(bankRoms,bank1,0x2000);
-    memcpy(bankRoms + 0x2000,bank2,0x2000);
+    for (int i = 0;i < 4;i++) memcpy(bankRoms + i * DAI_ROM_BANK_SIZE,banks[i],DAI_ROM_BANK_SIZE);
     DAIVideoInitialise(ram,charRom);
     DAIReset();
     #ifdef CPU_DEBUGGER
@@ -134,7 +132,7 @@ void DAIReset(void) {
  */
 void DAISetBank(int n) {
     bank = n & 3;
-    bankRom = bankRoms + bank * 0x1000;
+    bankRom = bankRoms + bank * DAI_ROM_BANK_SIZE;
 }
 
 int DAIGetBank(void) {

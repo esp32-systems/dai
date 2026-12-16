@@ -5,8 +5,8 @@ in ../../rom produces.
 """
 import os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','rom','')
-FIX=open(R+'fixed.bin','rb').read(); B1=open(R+'bank1.bin','rb').read(); B2=open(R+'bank2.bin','rb').read()
-BK=[B1[:4096],B1[4096:],B2[:4096],B2[4096:]]
+FIX=open(R+'fixed.bin','rb').read()
+BK=[open(R+'bank%d.bin'%n,'rb').read() for n in range(4)]
 PAR=[bin(i).count('1')%2==0 for i in range(256)]
 class M:
     def __init__(s):
@@ -130,7 +130,7 @@ class M:
             s.step()
             if s.n>e: raise Exception('limit pc=%04X bank=%d sp=%04X io=%s'%(s.pc,s.bank,s.sp,{hex(k):v for k,v in s.iolog.items() if v>50}))
 SYM={}
-for p in('fixed','switched0','switched1','switched2','switched3'):
+for p in('fixed','bank0','bank1','bank2','bank3'):
     for l in open(R+f'build/{p}.sym'):
         w=l.split()
         if len(w)==3: SYM.setdefault(w[0],int(w[2].rstrip('H'),16))
