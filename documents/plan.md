@@ -174,7 +174,7 @@ What can be in the deck :
 | a directory | Its tape files in name order, as one tape. `resources/games/*/` already have their parts numbered `-1`, `-2` ... |
 | `.wav` | A recording (real mode only) |
 
-**The composite tape (`.dtp`).** Several of the games here are in parts (`resources/games/`) : `arcade/dairunner` (ten files, loaded in an order its notes give, the motor stopped twice between them, the level file chosen from five), `space invader (c) codifor` (a bootstrap that loads the next two by itself), `aliens` and `autoroute` (BASIC and machine code), `traqueur` (nine), `super_mystery_house`, `roulette_casino`, `transat45`, the Mastermind sets ... Bruno Vivien's site gives them as `.wav` files joined end to end for MAME, which only works with a deck whose motor the DAI controls. A composite tape is that, without the sound :
+**The composite tape (`.dtp`).** The format is written up in `resources/dai-files.md`, with the `.dai` layout. Several of the games here are in parts (`resources/games/`) : `arcade/dairunner` (ten files, loaded in an order its notes give, the motor stopped twice between them, the level file chosen from five), `space invader (c) codifor` (a bootstrap that loads the next two by itself), `aliens` and `autoroute` (BASIC and machine code), `traqueur` (nine), `super_mystery_house`, `roulette_casino`, `transat45`, the Mastermind sets ... Bruno Vivien's site gives them as `.wav` files joined end to end for MAME, which only works with a deck whose motor the DAI controls. A composite tape is that, without the sound :
 
 ```
 "DTP" $1A           4 bytes   optional header : the bytes that mark it
@@ -187,6 +187,7 @@ record
 
 - A record's first byte is its type ($30-$32 in every file here), and its three blocks give their own lengths, so records need no separator, and **a composite is a `.dai` file followed by more** : `cat a.dai b.dai > game.dtp` makes one, with no header. A reader checks each record's checksums and stops (with a message) at the first that is wrong, keeping those before it. The header's first byte, $44, cannot be a record's.
 - The header's keys, all optional : `title`, `author`, `year`, `boot` (what to type to start it, after "ready", `\n` for RETURN : `LOAD\nRUN\n`, or `UT\nR\nG7000\n` for machine code, whose files have no start address), `needs` (`paddle`, or another tape to load first, as `katz und maus` needs FGT), `note`, and `part N` (a line about record N, shown in the tape popup). Unknown keys are kept and ignored, so the format can grow.
+- **Every game here is a composite** (decided 16th December 2026) : each single-file game in `resources/games/` has a `.dtp` beside its `.dai` (`.bas`, `.bin`, `.tab`), made by `maketape.py`, with the title, author, year and note from `resources/games/readme.md` and a `boot` line : `LOAD\nRUN\n` for BASIC, and for machine code the start address from `files.md` (`STA=`) or the notes. Acrobates, Bearing and Breakout have no known start, so no `boot` yet. The record in each is the original's bytes exactly ; the originals stay, for other emulators and tools. The multi-part games follow in step 8.
 - The deck's position is not stored in the file ; the file isn't changed by reading it. (`dai.cfg` may keep the position of the tape last in the deck.)
 - `maketape.py` (and `documents/scripts/maketape.md`) : make a composite from files, directories or `.wav` (through `daitape.py`) ; list it (records, names, types, sizes, load addresses, the header) ; take it apart into `.dai` files ; set header keys. `daitape.py` learns `.dtp` both ways, so a composite can be played into a real DAI.
 - `documents/tapeformat.md` : the format, for other emulators and tools.
@@ -229,7 +230,7 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, **(done)** is added after its name, with the date and the pull request : `1. **The skeleton** (done, 20th December 2026, PR #1) : ...`.
 
 1. **The skeleton** (done, 16th December 2026, PR #1) : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
-2. **The CPU** : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in a pasmo listing refused, for demos and tests) ; the CPU's speed on the board.
+2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in a pasmo listing refused, for demos and tests) ; the CPU's speed on the board.
 3. **The machine, booting** : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
 4. **The keyboard** : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
 5. **The debugger** on F10, in every build. `-headless`, `-debug`.
@@ -285,4 +286,4 @@ Still open :
 10. **The ROMs' terms** for distribution, and the character ROM's origin (`documents/roms.md`).
 11. **The games** in `resources/games/` belong to their authors : test material kept locally, or committed (the QL committed `software/` in the end) ?
 12. **The video's timing** (what a scan is, lines in a frame, memory contention) : from the schematics' timing sheets, in step 3 and step 12.
-13. **The keyboard mapping** : by character (proposed) or by position.
+13. **The keyboard mapping** : done as letters by position, everything else by character (step 4) ; to confirm.
