@@ -6,7 +6,7 @@ The first goal is **the base machine with tape only** : the 8080, 48K, the ROMs,
 
 ## 0. Conventions
 
-- **Z80 mnemonics throughout**, although the DAI has an 8080A. The disassembler, the debugger, the instruction table the CPU is generated from, comments in C, the documents and any assembler written here (demos, test programs) all say `ld a,(hl)`, `ld hl,(nn)`, `ex de,hl`, `jp nz,nn`, `push af`, never `MOV A,M`, `LHLD`, `XCHG`, `JNZ`, `PUSH PSW`. The ROM source in `rom-source/` already does this (pasmo). Register pairs are AF, BC, DE, HL, SP ; the flags are shown as S Z H P C (the 8080's AC is H, and P is always parity : the 8080 has no overflow flag, so `jp pe` / `jp po` test parity after arithmetic too).
+- **Z80 mnemonics throughout**, although the DAI has an 8080A. The disassembler, the debugger, the instruction table the CPU is generated from, comments in C, the documents and any assembler written here (test programs) all say `ld a,(hl)`, `ld hl,(nn)`, `ex de,hl`, `jp nz,nn`, `push af`, never `MOV A,M`, `LHLD`, `XCHG`, `JNZ`, `PUSH PSW`. The ROM source in `rom-source/` already does this (pasmo). Register pairs are AF, BC, DE, HL, SP ; the flags are shown as S Z H P C (the 8080's AC is H, and P is always parity : the 8080 has no overflow flag, so `jp pe` / `jp po` test parity after arithmetic too).
 - Only the 8080's instructions exist. Z80-only instructions (`jr`, `djnz`, `ex af,af'`, `exx`, IX / IY, the CB / DD / ED / FD prefixes) are not in the table : those opcodes are the 8080's undocumented aliases (below).
 - **No code is copied from outside `/aux/claude`.** MAME, and anything else outside, may be read for behaviour, never copied. Code from `/aux/claude` (the QL and C65 emulators, `resources/`, `rom-source/`) may be copied and adapted. So, unlike the QL, there is no licence to match.
 - The QL's working rules : every change through a pull request on Codeberg (`codeberg.org/paulscottrobson/dai-computer`), the file header style, the commit message style, documents updated when what the user sees changes.
@@ -66,7 +66,6 @@ source/components/
                       dai_tapemenu.c   the F12 menu, the F8 tape popup
                       dai_config.c     dai.cfg
 source/apps/dai/    The emulator. The ROMs from rom-source/*.bin and the character ROM, by bin2c.py
-source/demos/       Demos : DAI BASIC wherever possible, assembler (Z80 mnemonics, 8080 only) where needed
 source/scripts/     control.py, bin2c.py, daitape.py, maketape.py, romsymbols.py, check8080.py
 rom-source/         Stays where it is : the ROM source, and the three ROM images built from it
 documents/          system.info, specification.md, limits.md, gettingstarted.md, install.md,
@@ -230,7 +229,7 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, **(done)** is added after its name, with the date and the pull request : `1. **The skeleton** (done, 20th December 2026, PR #1) : ...`.
 
 1. **The skeleton** (done, 16th December 2026, PR #1) : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
-2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in a pasmo listing refused, for demos and tests) ; the CPU's speed on the board.
+2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in pasmo source refused, for test programs) ; the CPU's speed on the board.
 3. **The machine, booting** (done, 16th December 2026, PR #3) : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
 4. **The keyboard** (done, 16th December 2026, PR #3) : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
 5. **The debugger** on F10, in every build. `-headless`, `-debug`.
@@ -241,8 +240,7 @@ Each step ends with something that can be seen and checked, and goes in as its o
 10. **The tape, real mode** : the signal in and out, `.wav` decks, `-realtape`. Every game loaded in both modes gives the same memory. A program with its own loader, if one is found among the games.
 11. **Sound** : the 8253, the noise, the volumes, stereo. `SOUND`, `NOISE`, `ENVELOPE` checked by ear and by a test harness. **Paddles.**
 12. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual or a real machine), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
-13. **The demos** : in DAI BASIC wherever possible (text, graphics in each mode, colour, sound), one in assembler (Z80 mnemonics, 8080 only, pasmo, `check8080.py`), on a composite tape with a menu.
-14. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
+13. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
 
 After the base machine, each as its own step, in an order to be chosen then : RS232, SD-DOS, the 9511, other memory sizes.
 
@@ -260,7 +258,7 @@ pkill -x dai
 
 - The CPU against the 8080 test programs, after any change to it.
 - Boot to BASIC headless before each pull request.
-- A set of BASIC programs in `source/demos/tests` (arithmetic, strings, graphics modes, `SAVE` then `LOAD` on a tape, a machine code record run by the monitor), run by a script, checking the screen.
+- A set of BASIC programs in `source/tests` (arithmetic, strings, graphics modes, `SAVE` then `LOAD` on a tape, a machine code record run by the monitor), run by a script, checking the screen.
 - Tape : every file in `resources/games/` read by the image reader with its checksums ; the multi-part games run from composites ; fast and real mode giving the same memory.
 - Anything touching start up or memory : flashed to the board, checked it boots.
 
