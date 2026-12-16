@@ -15,7 +15,12 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 6 | `control.py` type, screen, ready, regs, peek, poke, reset ; `source/tests/runtests.py`, 5 BASIC tests passing headless. The ROM source split into `bank0` to `bank3` | PR #4 |
 | - | The Carton font (`documents/carton.h`, `scripts/makefont.py`) the default character ROM, `-originalfont` ; the debugger's memory as single bytes, the stack as a column growing down | PR #5 |
 | 7 | The tape, fast mode : the deck, its position, the motor, the traps ; `LOAD`, `SAVE`, `CHECK`, the monitor's R / W ; `tape.txt` passing | PR #6 |
-| 8 | The composite tape : every game one `.dtp` (or one per version), the originals in `resources/games## Where it stopped (16th December 2026, night) : steps 7, 8 and 9 done
+| 8 | The composite tape : every game one `.dtp` (or one per version), the originals in `resources/games/original.zip` ; `maketape.py set`, `daitape.py` and `.dtp` ; `documents/tapeformat.md` ; a `readme.md` for each game (`gamereadmes.py`), `testgames.sh` | PR #6 |
+| 9 | The tape menu (F12), the tape popup (F8), `dai.cfg`, `-speed` (2, 4, 16, unlimited), `-load`, `-run`, `-type` ; the tests at 16MHz | PR #6 |
+
+All of PRs #1-#6 are merged into `main` (steps 7-9 in #6, from `tape`). Work goes on in a branch from `main`, pushed as a PR and merged into `main` when done ("upload when handy").
+
+## Where it stopped (16th December 2026, night) : steps 7, 8 and 9 done
 
 Next is step 10, sound and paddles. Notes from 7-9 :
 
@@ -25,10 +30,6 @@ Next is step 10, sound and paddles. Notes from 7-9 :
 - Typing : the ROM's wait for a space (SAVE, CHECK) counts as a wait for a key, so the space isn't held back ten seconds.
 - `dai.cfg` keeps the command line's options too, once the menu changes anything (as `ql.cfg` does).
 - Breakout, Acrobates and Bearing need a paddle : step 10.
-
-o code parts), **Traqueur** (nine : code, two BASIC, code, four arrays). `files.md` gives each part's original name, with its BTA/STA/LAD. Not multi-part, only versions side by side (leave as they are, or one composite each) : Phoenix (five versions), Mastermind, mastermind_53, mastermind_fgt, Rubik's Cube (two), Envahisseurs (`.bas` and `.dai` the same), Pigeon Agile (one `.dai`).
-- `documents/tapeformat.md` (the format for other tools : can be `resources/dai-files.md`'s composite section, moved and pointed to).
-- Then steps 9-12 as the plan has them.
 
 ### Rules the user gave (see also the memory)
 
