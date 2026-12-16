@@ -31,6 +31,15 @@ NAMES = [
     ("bank0","_RunEditAll10","the editor's wait for a key"),
     ("bank0","_RunEditGo10","the editor's wait for a key after BREAK"),
     ("fixed","ColdStart","the reset"),
+    ("bank3","UtilityScanKeyboard","the monitor's wait for a key : ready"),
+    ("fixed","TapeReadLeader","tape trap : find a leader"),
+    ("fixed","TapeReadByte","tape trap : read a byte"),
+    ("fixed","TapeWriteLeader","tape trap : write a leader"),
+    ("fixed","TapeWriteByte","tape trap : write a byte"),
+    ("fixed","TapeWriteTrailer","tape trap : write a trailer"),
+    ("fixed","TapeMotorOn","the motor on, then a wait"),
+    ("fixed","TapeMotorOff","the motor off"),
+    ("fixed","Delay","the wait after the motor goes on"),
 ]
 
 def main():

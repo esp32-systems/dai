@@ -337,6 +337,44 @@ static void _Poke(void) {
 //
 // *******************************************************************************************
 
+//
+//      TAPE : what is in the deck (kind, position, records, motor, name). TAPE name : put
+//      that in, at its start ("" empties it). WIND n : to before record n. RECORDS : the
+//      records, as type:length:name.
+//
+static void _Tape(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    if (argumentCount >= 2) {
+        if (!_Name(1,name)) { _Error("name",0);return; }
+        if (!DAITapeInsert(name)) { _Error("no such tape",0);return; }
+    }
+    _Reply("OK");
+    _AddText(" %d",DAITapeKind());_AddText(" %X",DAITapePosition());_AddText(" %X",DAITapeCount());
+    _AddText(" %d ",DAITapeMotor() ? 1 : 0);
+    _AddHex((const uint8_t *)DAITapeName(),strlen(DAITapeName()));
+}
+
+static void _Wind(void) {
+    uint32_t n;
+    if (!_Number(1,&n)) { _Error("record",0);return; }
+    DAITapeSetPosition((int)n);
+    _Reply("OK");
+}
+
+static void _Records(void) {
+    _Reply("OK ");
+    for (int i = 0;i < DAITapeCount();i++) {
+        char name[64];
+        uint8_t type;
+        uint32_t length;
+        DAITapeRecord(i,name,sizeof(name),&type,&length);
+        if (strlen(reply) + strlen(name) * 2 + 20 >= LINE_SIZE) break;
+        if (i > 0) strcat(reply,",");
+        _AddText("%X:",type);_AddText("%X:",length);
+        _AddHex((const uint8_t *)name,strlen(name));
+    }
+}
+
 static void _Key(void) {
     uint32_t code;
     if (!_Number(1,&code) || code < 4 || code > 255) { _Error("key",0);return; }    // (0-3 : none, errors.)
@@ -388,6 +426,9 @@ static void _Execute(void) {
     else if (strcmp(word,"PEEK") == 0) _Peek();
     else if (strcmp(word,"POKE") == 0) _Poke();
     else if (strcmp(word,"TIMES") == 0) _Times();
+    else if (strcmp(word,"TAPE") == 0) _Tape();
+    else if (strcmp(word,"WIND") == 0) _Wind();
+    else if (strcmp(word,"RECORDS") == 0) _Records();
     else if (strcmp(word,"RESET") == 0) { DAIReset();_Reply("OK"); }
     else if (strcmp(word,"PAUSE") == 0) { paused = true;_Reply("OK"); }
     else if (strcmp(word,"RESUME") == 0) { paused = false;_Reply("OK"); }

@@ -64,11 +64,17 @@ static inline void _Write(uint16_t a,uint8_t d) {
 
 //
 //      Fetching an instruction : the ROM's waits for a key are noticed, the line input's
-//      (ready) and the editor's (the typing's pace).
+//      and the monitor's (ready), and the editor's (the typing's pace) ; and the tape's traps, in the fixed
+//      ROM's cassette code (dai_tape.c), done there and a ret run instead.
 //
+#define TRAPS_FROM  (DAI_SYM_TapeMotorOn)
+#define TRAPS_TO    (DAI_SYM_Delay)
+
 static inline uint8_t _Fetch(uint16_t a) {
+    if (a >= TRAPS_FROM && a <= TRAPS_TO && DAITapeTrap(a)) return 0xC9;           // ret
     if (a == DAI_SYM_InputLine20) inputSeen = waitSeen = true;
     if ((a == DAI_SYM_RunEditAll10 || a == DAI_SYM_RunEditGo10) && DAIGetBank() == DAI_SYM_RunEditAll10_BANK) waitSeen = true;
+    if (a == DAI_SYM_UtilityScanKeyboard && DAIGetBank() == DAI_SYM_UtilityScanKeyboard_BANK) inputSeen = waitSeen = true;
     return _Read(a);
 }
 

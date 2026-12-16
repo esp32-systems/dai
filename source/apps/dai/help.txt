@@ -3,3 +3,4 @@
                    screen dark blue, "DAI Personal Computer" centred)
   -originalfont    the DAI's own characters (the default is the Carton font,
                    documents/carton.h)
+  -load <tape>     a tape in the deck : .dai .bas .bin .tab, .dtp or a directory

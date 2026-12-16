@@ -16,6 +16,8 @@
 //          -originalrom        The DAI's own fixed ROM, not the patched one (its start
 //                              screen dark blue, "DAI Personal Computer" centred)
 //          -originalfont       The DAI's own characters, not Carton's (documents/carton.h)
+//          -load <tape>        A tape in the deck : a .dai (.bas .bin .tab), a composite
+//                              (.dtp) or a directory, in the storage
 //
 
 #include "daipc.h"
@@ -34,6 +36,7 @@ extern const uint32_t characterRom_size,characterCartonRom_size,fixedRom_size,fi
 static bool fast = false;
 static bool originalRom = false;
 static bool originalFont = false;
+static const char *tapeName = NULL;
 
 /**
  * @brief      Read the command line (the runtime's ; the board has none).
@@ -43,6 +46,7 @@ static void _Options(void) {
         if (strcmp(COMArgument(i),"-fast") == 0) fast = true;
         if (strcmp(COMArgument(i),"-originalrom") == 0) originalRom = true;
         if (strcmp(COMArgument(i),"-originalfont") == 0) originalFont = true;
+        if (strcmp(COMArgument(i),"-load") == 0 && i + 1 < COMArgumentCount()) tapeName = COMArgument(++i);
     }
 }
 
@@ -67,6 +71,7 @@ int MAINPROGRAM(void) {
     #ifdef CPU_DEBUGGER
     DBGSetIdle(CTLUpdate);                                                          // control.py, while it is stopped
     #endif
+    if (tapeName != NULL && !DAITapeInsert(tapeName)) LOG("No tape %s",tapeName);
     LOG("DAI running, 48K");
     uint64_t next = COMClockMicroseconds(),busy = 0,cycles = cpu8080.totalCycles,timed = next;
     uint32_t frames = 0;

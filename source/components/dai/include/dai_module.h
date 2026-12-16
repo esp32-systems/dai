@@ -65,6 +65,24 @@ void DAITypeUpdate(void);                                                       
 void DAITypeReset(void);
 
 //
+//      The tape deck (dai_tape.c, dai_tapeimage.c)
+//
+typedef enum { DAI_TAPE_NONE,DAI_TAPE_RECORD,DAI_TAPE_COMPOSITE,DAI_TAPE_DIRECTORY } DAITAPEKIND;
+#define DAI_TAPE_SAVES      "saves.dtp"                                             // Saves with no composite in the deck
+
+bool DAITapeInsert(const char *name);                                               // NULL or "" empties the deck
+DAITAPEKIND DAITapeKind(void);
+const char *DAITapeName(void);
+int DAITapeCount(void);                                                             // Records on the tape
+int DAITapePosition(void);                                                          // The next to be read
+void DAITapeSetPosition(int n);                                                     // 0 rewinds
+bool DAITapeRecord(int n,char *name,int size,uint8_t *type,uint32_t *length);
+bool DAITapeKey(const char *key,char *value,int size);                              // A composite's header
+void DAITapeSetMotor(bool on);
+bool DAITapeMotor(void);
+bool DAITapeTrap(uint16_t pc);                                                      // Fast mode : true if done
+
+//
 //      The screen as text (dai_screen.c)
 //
 int DAIScreenText(char *text,int size);
