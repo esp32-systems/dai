@@ -16,7 +16,8 @@
 
 #define DAI_RAM_SIZE        (0xC000)                                                // 48K
 #define DAI_ROM_FIXED_SIZE  (0x2000)                                                // $C000-$DFFF
-#define DAI_ROM_BANKS_SIZE  (0x4000)                                                // Four 4K banks at $E000
+#define DAI_ROM_BANK_SIZE   (0x1000)                                                // Each of the four banks at $E000
+#define DAI_ROM_BANKS_SIZE  (DAI_ROM_BANK_SIZE * 4)
 #define DAI_CHARROM_SIZE    (0x1000)                                                // 256 characters of 16 rows
 
 #define DAI_CLOCK           (2000000)                                               // The 8080 at 2MHz
@@ -26,7 +27,7 @@
 //
 //      The machine (dai_machine.c)
 //
-bool DAIInitialise(const uint8_t *fixedRom,const uint8_t *bank1Rom,const uint8_t *bank2Rom,const uint8_t *charRom);
+bool DAIInitialise(const uint8_t *fixedRom,const uint8_t *const banks[4],const uint8_t *charRom);
 void DAIReset(void);                                                                // As at power on : RAM cleared
 void DAIRunFrame(void);                                                             // A 50th of a second
 uint8_t DAIRead(uint16_t address);                                                  // As the CPU sees it (I/O too)

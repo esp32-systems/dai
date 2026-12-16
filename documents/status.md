@@ -11,6 +11,8 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | 2 | The CPU : generated 8080 (Z80 mnemonics), the four test programs passing, the disassembler, `check8080.py` | PR #2 |
 | 3 | The machine booting : memory map, reset trick, banks, TICC, IN7, the video's line list, the frame | PR #3 |
 | 4 | The keyboard : the matrix, the PC's keys, typing ; `PRINT`, `RUN`, `LIST`, `EDIT`, `MODE 3`, `MODE 5`, `MODE 6`, `DRAW`, `FILL` | PR #3 |
+| 5 | The debugger on F10 : registers, flags, step, step over, breakpoints, the stack, the ROM bank ; control works while stopped | PR #4 |
+| 6 | `control.py` type, screen, ready, regs, peek, poke, reset ; `source/tests/runtests.py`, 5 BASIC tests passing headless. The ROM source split into `bank0` to `bank3` | PR #4 |
 
 ## Step 1
 
@@ -45,7 +47,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 | Where | What |
 | --- | --- |
-| `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank1.bin`, `bank2.bin` and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
+| `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank0.bin` to `bank3.bin` (and `fixed_patched.bin`) and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
 | `resources/hardware.md` | The hardware, from the manual, the firmware and the schematics. The plan relies on it. |
 | `resources/dai-files.md` | The `.dai` / `.bas` / `.bin` / `.tab` file layout and its checksum. |
 | `resources/daitape.py` | `.dai` to `.wav` and back, several programs to one recording. To move to `source/scripts/`. |

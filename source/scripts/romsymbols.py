@@ -13,7 +13,7 @@
 #       python3 romsymbols.py <rom-source/build> <dai_symbols.h>
 #
 #       Reads the symbol files pasmo wrote when the ROMs were built (fixed.sym,
-#       switched0-3.sym) and writes a header of the names below as DAI_SYM_<name>, and for
+#       bank0-3.sym) and writes a header of the names below as DAI_SYM_<name>, and for
 #       those in a bank, DAI_SYM_<name>_BANK. A change to the ROM source moves them with it.
 #       The header is committed : a build doesn't run this.
 #
@@ -28,8 +28,8 @@ import sys,os,re
 NAMES = [
     ("fixed","_InputLine20","the line input's wait for a key : ready"),
     ("fixed","InputLine","the line input"),
-    ("switched0","_RunEditAll10","the editor's wait for a key"),
-    ("switched0","_RunEditGo10","the editor's wait for a key after BREAK"),
+    ("bank0","_RunEditAll10","the editor's wait for a key"),
+    ("bank0","_RunEditGo10","the editor's wait for a key after BREAK"),
     ("fixed","ColdStart","the reset"),
 ]
 
@@ -51,7 +51,7 @@ def main():
         for name,label,use in NAMES:
             f.write("#define DAI_SYM_{0:<28} (0x{1:04X})                                // {2} ({3})\n".format(
                 label.lstrip("_"),tables[name][label],use,name))
-            if name.startswith("switched"):
+            if name.startswith("bank"):
                 f.write("#define DAI_SYM_{0:<28} ({1})\n".format(label.lstrip("_") + "_BANK",name[-1]))
 
 if __name__ == "__main__":

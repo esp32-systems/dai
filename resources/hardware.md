@@ -75,7 +75,7 @@ layout is set by one PROM and a switch. The ROM finds the size by testing one by
 
 ### ROM banks
 
-Bit 7 picks the chip, 0 for `bank1.bin` and 1 for `bank2.bin`. Bit 6 picks the lower or upper half (SCH).
+Bits 7 and 6 are the bank, 0-3 (`bank0.bin` to `bank3.bin`). Bit 7 picks the chip (banks 0 and 1, or 2 and 3) and bit 6 its lower or upper half (SCH).
 
 Bits 6 and 7 of $FD06 choose the bank at $E000. The port cannot usefully be read, so a copy is kept at $0040.
 

@@ -349,13 +349,13 @@ the program contains only offsets into the table. Files are type $30 (`0`). See 
 
 | Part | File |
 |---|---|
-| Statement encoder | `bank2/encodestatements.asm` |
-| Expressions, numbers, variables | `bank2/encodeexpressions.asm` |
+| Statement encoder | `bank3/encodestatements.asm` |
+| Expressions, numbers, variables | `bank3/encodeexpressions.asm` |
 | Keywords, tokens, dispatch table | `fixed/keywords.asm` |
 | Operators and functions | `fixed/operators.asm` |
 | Main loop, storing lines | `fixed/interpreter.asm` |
 | Line search, symbol table | `fixed/memory.asm` |
-| Heap | `bank2/keytables.asm`, `fixed/strings.asm` |
-| Evaluator | `bank1/expressions.asm` |
-| FOR and NEXT | `bank1/loops.asm` |
-| LIST | `bank1/lister.asm` |
+| Heap | `bank3/keytables.asm`, `fixed/strings.asm` |
+| Evaluator | `bank0/expressions.asm` |
+| FOR and NEXT | `bank0/loops.asm` |
+| LIST | `bank0/lister.asm` |

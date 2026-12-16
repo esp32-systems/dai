@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      $0000-$BFFF RAM (48K), $C000-$DFFF the fixed ROM, $E000-$EFFF ROM bank 0-3 (bits 6-7
-//      of $FD06 : bank1.bin then bank2.bin, joined, so bank n is at n * $1000), $F000-$FFFF
+//      of $FD06 : bank0.bin to bank3.bin, joined, so bank n is at n * $1000), $F000-$FFFF
 //      the devices (dai_io.c).
 //
 //      At reset the 8080 starts at $0000, but the hardware turns the top two address lines
@@ -22,6 +22,7 @@
 //
 
 #include <string.h>
+#include <stdio.h>
 #include "dai_module.h"
 #include "ticc_module.h"
 #include "daivideo_module.h"
@@ -74,26 +75,39 @@ static inline uint8_t _Fetch(uint16_t a) {
 #define CPU_READ8(a)        _Read(a)
 #define CPU_FETCH8(a)       _Fetch(a)
 #define CPU_WRITE8(a,d)     _Write(a,d)
-#define CPU_PEEK8(a)        (((a) < 0xF000) ? _Read(a) : 0xFF)
+#define CPU_PEEK8(a)        (((a) < 0xF000 || ((a) >> 8) == 0xF8) ? _Read(a) : 0xFF)   // Memory, and the stack RAM : not I/O
 #define CPU_INTERRUPT_ACK() TICCAcknowledge()
 #include "cpu_execute.h"
+
+#ifdef CPU_DEBUGGER
+/**
+ * @brief      The debugger's line about the machine : the ROM bank, and the reset mapping.
+ */
+static const char *_DebuggerInfo(void) {
+    static char text[24];
+    snprintf(text,sizeof(text),"Bank %d%s",DAIGetBank(),resetMapping ? " Reset" : "");
+    return text;
+}
+#endif
 
 /**
  * @brief      Set up the machine.
  *
  * @param      fixedRom   The fixed ROM, 8K (rom-source/fixed.bin)
- * @param      bank1Rom   Banks 0 and 1, 8K (bank1.bin)
- * @param      bank2Rom   Banks 2 and 3, 8K (bank2.bin)
+ * @param      banks      Banks 0 to 3, 4K each (bank0.bin to bank3.bin)
  * @param      charRom    The character ROM, 4K (documents/character.bin)
  *
  * @return     true
  */
-bool DAIInitialise(const uint8_t *fixed,const uint8_t *bank1,const uint8_t *bank2,const uint8_t *charRom) {
+bool DAIInitialise(const uint8_t *fixed,const uint8_t *const banks[4],const uint8_t *charRom) {
     memcpy(fixedRom,fixed,DAI_ROM_FIXED_SIZE);
-    memcpy(bankRoms,bank1,0x2000);
-    memcpy(bankRoms + 0x2000,bank2,0x2000);
+    for (int i = 0;i < 4;i++) memcpy(bankRoms + i * DAI_ROM_BANK_SIZE,banks[i],DAI_ROM_BANK_SIZE);
     DAIVideoInitialise(ram,charRom);
     DAIReset();
+    #ifdef CPU_DEBUGGER
+    DBGSetInfo(_DebuggerInfo);
+    DBGSetReset(DAIReset);
+    #endif
     return true;
 }
 
@@ -118,7 +132,7 @@ void DAIReset(void) {
  */
 void DAISetBank(int n) {
     bank = n & 3;
-    bankRom = bankRoms + bank * 0x1000;
+    bankRom = bankRoms + bank * DAI_ROM_BANK_SIZE;
 }
 
 int DAIGetBank(void) {

@@ -7,11 +7,13 @@ Things learned that are not obvious from the source. Details are in `semicompile
 | Built here | Hex file | MAME ROM | Address | Contents |
 |---|---|---|---|---|
 | `fixed.bin` | DAI511.HEX | dai.bin | $C000-$DFFF | Always present |
-| `bank1.bin` | DAI514.HEX | dai00.bin, dai01.bin | $E000-$EFFF | Switched banks 0 and 1 |
-| `bank2.bin` | DAI512.HEX | dai02.bin, dai03.bin | $E000-$EFFF | Switched banks 2 and 3 |
+| `bank0.bin` | DAI514.HEX, first half | dai00.bin | $E000-$EFFF | Switched bank 0 |
+| `bank1.bin` | DAI514.HEX, second half | dai01.bin | $E000-$EFFF | Switched bank 1 |
+| `bank2.bin` | DAI512.HEX, first half | dai02.bin | $E000-$EFFF | Switched bank 2 |
+| `bank3.bin` | DAI512.HEX, second half | dai03.bin | $E000-$EFFF | Switched bank 3 |
 
 - The hex file numbers are not in address order: 514 comes before 512.
-- The names `bank1` and `bank2` are those of the 8K chips. Each holds two of the machine's four 4K banks, numbered 0-3.
+- One image for each of the four 4K banks, numbered 0-3. On the board, banks 0 and 1 are one 8K chip (DAI514), 2 and 3 another (DAI512).
 - `roms/nch.bin` (4K) matches none of these. It is probably the character generator, not confirmed.
 
 ## The listings in `fws/`

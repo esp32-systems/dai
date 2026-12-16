@@ -1,0 +1,11 @@
+# Graphics : the modes, a dot read back, the colours.
+MODE 5
+FILL 10,10 20,20 3:DOT 50,50 9
+PRINT SCRN(15,15),SCRN(50,50),SCRN(0,0)
+=  3           9           0
+MODE 6
+DRAW 0,0 100,0 15:PRINT SCRN(50,0),XMAX,YMAX
+=  15          335         255
+MODE 0
+PRINT "BACK"
+= BACK
