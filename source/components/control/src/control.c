@@ -20,8 +20,8 @@
 //
 //      HELLO                       Start : the log is turned off. OK DAICONTROL <version>
 //      BYE                         End : the log is turned on again (also after 10s silence).
-//      STATUS                      OK <paused> <typing> <ready> (each 0 or 1 : typing and ready
-//                                  come with the machine, step 6 of the plan ; 0 until then)
+//      STATUS                      OK <paused> <typing> <ready> (each 0 or 1 : ready is BASIC,
+//                                  or an INPUT, waiting for a line, nothing being typed)
 //      DIR <dir>                   OK <entries> : each <D or F>:<size>:<name>, comma separated
 //      READ <file> <offset> <n>    OK <data> : up to n bytes (n up to 4096) from offset
 //      WRITE <file> <offset> <data>   Write into an existing file (extending it at its end)
@@ -33,9 +33,19 @@
 //      SHOT <file>                 The display, as a PPM file (1024 x 768) on the storage
 //      KEY <code>                  Press a key of the keyboard, by its USB code, for 60ms : the
 //                                  emulator's own (F8, F10, F12) and its menus' too
+//      TYPE <text>                 Type it (up to 1024 characters : the DAI's, $0A RETURN ...
+//                                  see dai_type.c ; STATUS says when it is done)
+//      SCREEN                      OK <text> : the screen's text lines, each ending with $0A
+//      REGS                        OK <af> <bc> <de> <hl> <sp> <pc> <iff> <bank>
+//      SETREG <reg> <value>        AF, BC, DE, HL, SP, PC
+//      PEEK <address> <n>          OK <data> : up to 4096 bytes, as the CPU sees them (I/O too)
+//      POKE <address> <data>
+//      RESET                       Reset the DAI (as at power on : memory cleared)
+//      TIMES                       OK <cpu> <video> <frame> <frames> <cycles> : microseconds
+//                                  spent in the CPU, the video and the whole frame, the frames
+//                                  run and the CPU's cycles, since the last TIMES
 //
-//      The DAI's own commands (TYPE, SCREEN, REGS, SETREG, PEEK, POKE, RESET, the tape) come
-//      with the machine.
+//      The tape's commands come with it.
 //
 
 #include <string.h>
@@ -44,6 +54,8 @@
 #include "storage_module.h"
 #include "display_module.h"
 #include "keyboard_module.h"
+#include "cpu_module.h"
+#include "dai_module.h"
 
 #define VERSION         (1)
 #define MAX_DATA        (4096)                                                      // Bytes a command or reply carries
@@ -251,6 +263,76 @@ static void _Shot(void) {
 
 // *******************************************************************************************
 //
+//                                      The DAI's commands
+//
+// *******************************************************************************************
+
+static void _Type(void) {
+    int count = _Bytes(1,data,MAX_DATA);
+    if (count < 0) { _Error("text",0);return; }
+    if (!DAITypeText(data,count)) { _Error("can't type that, or too much waiting",0);return; }
+    _Reply("OK");
+}
+
+static void _Screen(void) {
+    static char text[MAX_DATA];
+    int n = DAIScreenText(text,sizeof(text));
+    _Reply("OK ");
+    _AddHex((const uint8_t *)text,n);
+}
+
+static void _Registers(void) {
+    _Reply("OK");
+    _AddText(" %04X",(cpu8080.a << 8) | cpu8080.f);_AddText(" %04X",(cpu8080.b << 8) | cpu8080.c);
+    _AddText(" %04X",(cpu8080.d << 8) | cpu8080.e);_AddText(" %04X",(cpu8080.h << 8) | cpu8080.l);
+    _AddText(" %04X",cpu8080.sp);_AddText(" %04X",cpu8080.pc);
+    _AddText(" %d",cpu8080.iff ? 1 : 0);_AddText(" %d",DAIGetBank());
+}
+
+static void _SetRegister(void) {
+    uint32_t value;
+    if (argumentCount < 3 || !_Number(2,&value)) { _Error("arguments",0);return; }
+    char *r = arguments[1];
+    for (char *p = r;*p != '\0';p++) *p = toupper(*p);
+    uint8_t high = (value >> 8) & 0xFF,low = value & 0xFF;
+    if (strcmp(r,"AF") == 0) { cpu8080.a = high;cpu8080.f = (low & 0xD5) | CPU_F_1; }
+    else if (strcmp(r,"BC") == 0) { cpu8080.b = high;cpu8080.c = low; }
+    else if (strcmp(r,"DE") == 0) { cpu8080.d = high;cpu8080.e = low; }
+    else if (strcmp(r,"HL") == 0) { cpu8080.h = high;cpu8080.l = low; }
+    else if (strcmp(r,"SP") == 0) cpu8080.sp = value & 0xFFFF;
+    else if (strcmp(r,"PC") == 0) cpu8080.pc = value & 0xFFFF;
+    else { _Error("register",0);return; }
+    _Reply("OK");
+}
+
+static void _Times(void) {
+    static uint64_t lastCycles = 0;
+    uint64_t cpu,video,frame,frames;
+    DAIGetTimes(&cpu,&video,&frame,&frames);
+    _Reply("OK");
+    _AddText(" %u",(unsigned)cpu);_AddText(" %u",(unsigned)video);_AddText(" %u",(unsigned)frame);
+    _AddText(" %u",(unsigned)frames);_AddText(" %u",(unsigned)(cpu8080.totalCycles - lastCycles));
+    lastCycles = cpu8080.totalCycles;
+}
+
+static void _Peek(void) {
+    uint32_t address,count;
+    if (!_Number(1,&address) || !_Number(2,&count) || count > MAX_DATA) { _Error("arguments",0);return; }
+    for (uint32_t i = 0;i < count;i++) data[i] = DAIRead((address + i) & 0xFFFF);
+    _Reply("OK ");
+    _AddHex(data,count);
+}
+
+static void _Poke(void) {
+    uint32_t address;
+    int count = _Bytes(2,data,MAX_DATA);
+    if (!_Number(1,&address) || count < 0) { _Error("arguments",0);return; }
+    for (int i = 0;i < count;i++) DAIWrite((address + i) & 0xFFFF,data[i]);
+    _Reply("OK");
+}
+
+// *******************************************************************************************
+//
 //                                      Keys
 //
 // *******************************************************************************************
@@ -288,7 +370,7 @@ static void _Execute(void) {
         return;
     } else if (strcmp(word,"BYE") == 0) { _Reply("OK"); }
     else if (strcmp(word,"STATUS") == 0) {
-        _Reply("OK");_AddText(" %d",paused);_AddText(" %d",0);_AddText(" %d",0);
+        _Reply("OK");_AddText(" %d",paused);_AddText(" %d",DAIIsTyping());_AddText(" %d",DAIIsReady());
     }
     else if (strcmp(word,"DIR") == 0) _Dir();
     else if (strcmp(word,"READ") == 0) _Read();
@@ -299,6 +381,14 @@ static void _Execute(void) {
     else if (strcmp(word,"RENAME") == 0) _Rename();
     else if (strcmp(word,"SHOT") == 0) _Shot();
     else if (strcmp(word,"KEY") == 0) _Key();
+    else if (strcmp(word,"TYPE") == 0) _Type();
+    else if (strcmp(word,"SCREEN") == 0) _Screen();
+    else if (strcmp(word,"REGS") == 0) _Registers();
+    else if (strcmp(word,"SETREG") == 0) _SetRegister();
+    else if (strcmp(word,"PEEK") == 0) _Peek();
+    else if (strcmp(word,"POKE") == 0) _Poke();
+    else if (strcmp(word,"TIMES") == 0) _Times();
+    else if (strcmp(word,"RESET") == 0) { DAIReset();_Reply("OK"); }
     else if (strcmp(word,"PAUSE") == 0) { paused = true;_Reply("OK"); }
     else if (strcmp(word,"RESUME") == 0) { paused = false;_Reply("OK"); }
     else _Error("unknown command",0);

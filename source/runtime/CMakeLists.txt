@@ -51,7 +51,7 @@ add_compile_options(-Wall -Wno-unused-variable -Wno-unused-function -Werror -Wno
 include_directories(include)
 set(LIBDIR ${ROOTDIR}/components)
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage control)
+foreach(part common display usb keyboard hid sound storage cpu8080 control ticc daivideo dai)
     include_directories(${LIBDIR}/${part}/include)
 endforeach()
 
@@ -86,7 +86,11 @@ endif()
 file(GLOB_RECURSE SHARED_LIB
     "${LIBDIR}/keyboard/src/*.c"
     "${LIBDIR}/hid/src/*.c"
-    "${LIBDIR}/control/src/*.c")
+    "${LIBDIR}/control/src/*.c"
+    "${LIBDIR}/cpu8080/src/*.c"
+    "${LIBDIR}/ticc/src/*.c"
+    "${LIBDIR}/daivideo/src/*.c"
+    "${LIBDIR}/dai/src/*.c")
 if (CPU_DEBUGGER)
     file(GLOB debugger_sources "${LIBDIR}/cpu8080/debugger/*.c")
     list(APPEND SHARED_LIB ${debugger_sources})

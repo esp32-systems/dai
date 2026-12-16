@@ -14,9 +14,9 @@
 #       runtime's TCP port (make run ARGS=-control). The board's log is off while it does.
 #
 #       Files on the storage (SD card) can be listed, copied, renamed and deleted, the
-#       display saved, keys pressed, and the DAI paused and resumed. Typing, the screen as
-#       text, the registers, memory and reset come with step 6 of the plan, the tape with
-#       steps 7 to 9.
+#       display saved, keys pressed, text typed, the screen read as text, the CPU's
+#       registers and memory looked at and changed, and the DAI reset, paused and resumed.
+#       The tape comes with steps 7 to 9 of the plan.
 #
 #       Run with no arguments, or -h, for the commands. Needs pyserial for the board.
 #
@@ -209,13 +209,52 @@ class Storage:
 #
 KEYBOARD_KEYS = {
     "enter":0x28,"esc":0x29,"tab":0x2B,"space":0x2C,"pageup":0x4B,"delete":0x4C,"pagedown":0x4E,
-    "right":0x4F,"left":0x50,"down":0x51,"up":0x52
+    "right":0x4F,"left":0x50,"down":0x51,"up":0x52,"backspace":0x2A,
+    "minus":0x2D,"equals":0x2E,"lbracket":0x2F,"rbracket":0x30,"semicolon":0x33,"quote":0x34,
+    "comma":0x36,"period":0x37,"slash":0x38,"shift":0xE1
 }
 KEYBOARD_KEYS.update({"f{0}".format(n):0x39 + n for n in range(1,13)})
 KEYBOARD_KEYS.update({chr(ord("a") + n):0x04 + n for n in range(26)})
 KEYBOARD_KEYS.update({"1234567890"[n]:0x1E + n for n in range(10)})
 
 KEY_TIME = 0.12                                                                 # A press is 60ms, then up as long.
+
+#
+#       What can be typed : the DAI's characters, and these.
+#
+SPECIAL_KEYS = { "enter":0x0D,"return":0x0D,"del":0x08,"tab":0x09,"break":0x1B,
+                 "up":0x10,"down":0x11,"left":0x12,"right":0x13 }
+
+def TypeBytes(text):
+    out = bytearray()
+    for part in re.split(r"(\{[a-z]+\})",text.replace("\\n","\n")):
+        if part.startswith("{") and part.endswith("}") and part[1:-1].lower() in SPECIAL_KEYS:
+            out.append(SPECIAL_KEYS[part[1:-1].lower()])
+            continue
+        for c in part:
+            if c == "\n":
+                out.append(0x0D)
+            elif " " <= c <= "~":
+                out.append(ord(c))
+            else:
+                raise ControlError("Can't type {0!r}".format(c))
+    return bytes(out)
+
+def ScreenText(reply):
+    text = bytes.fromhex(reply.strip()).decode("latin-1")
+    return text.rstrip("\n").split("\n") if text else []
+
+def Number(text):
+    text = text.strip().lower()
+    if text.startswith("$"):
+        return int(text[1:],16)
+    if text.startswith("0x"):
+        return int(text[2:],16)
+    if text.startswith("#"):
+        return int(text[1:])
+    return int(text,16)
+
+REGISTERS = ["AF","BC","DE","HL","SP","PC"]
 
 # *******************************************************************************************
 #
@@ -240,6 +279,31 @@ class Controller:
     def Status(self):                                                           # paused, typing, ready
         return [w == "1" for w in self.link.Command("STATUS").split()]
 
+    def Type(self,text,wait = False,timeout = 30):
+        data = TypeBytes(text)
+        for start in range(0,len(data),512):
+            end = time.time() + timeout
+            while True:                                                         # Room for it : waits for the last.
+                try:
+                    self.link.Command("TYPE",Hex(data[start:start+512]))
+                    break
+                except ControlError:
+                    if time.time() > end:
+                        raise
+                    time.sleep(0.05)
+        if wait:
+            self.WaitReady(timeout)
+
+    def WaitReady(self,timeout = 30):                                           # Ready twice, 0.2s apart
+        end = time.time() + timeout
+        count = 0
+        while time.time() < end:
+            time.sleep(0.2)
+            count = count + 1 if self.Status()[2] else 0
+            if count == 2:
+                return
+        raise ControlError("The DAI did not become ready (BASIC waiting for a line, nothing being typed)")
+
     def Press(self,keys):                                                       # Keys of the keyboard, in turn
         for key in keys:
             if key.lower() not in KEYBOARD_KEYS:
@@ -261,15 +325,41 @@ def Main():
 
   key <key> ...                 press keys of the keyboard, the emulator's own too : f1-f12
                                 up down left right pageup pagedown enter esc tab space
-                                delete a-z 0-9 (f12 down enter ...)
+                                delete backspace minus equals lbracket rbracket semicolon
+                                quote comma period slash a-z 0-9 (f12 down enter ...)
+  ready                         exit status 0 if the DAI is ready (BASIC waiting for a line,
+                                nothing being typed), 1 if not : -w waits for it
+  type <text>                   type text : \\n or {enter} is RETURN ; {up} {down} {left}
+                                {right} {tab} {del} {break} are keys. -w waits until ready
+  screen                        show the screen's text lines
   shot [local]                  the display, as a PPM file (default shot.ppm)
+  regs [reg=value ...]          show the CPU's registers, or change them (AF BC DE HL SP PC)
+  peek <address> [count]        show memory, as the CPU sees it
+  poke <address> <byte> ...     change memory
+  reset                         reset the DAI
+  times [seconds]               where the time goes over a few seconds (default 5) : the CPU,
+                                the video, the rest, and the speed reached
   pause / resume                stop and start the DAI
+
+numbers are hex ($ or 0x may go before them, # for decimal).
 """)
     parser.add_argument("--port",help = "the board's port (default {0}), or tcp:host:port".format(DEFAULT_PORT))
     parser.add_argument("-r","--runtime",action = "store_true",help = "the runtime, at " + RUNTIME_PORT)
+    parser.add_argument("-w","--wait",action = "store_true",help = "type, ready : wait until ready")
+    parser.add_argument("-t","--timeout",type = float,default = 30,help = "seconds to wait to be ready")
     parser.add_argument("-v","--verbose",action = "store_true",help = "show the commands sent")
     parser.add_argument("command",nargs = argparse.REMAINDER)
     args = parser.parse_args()
+    words = args.command[1:]                                                    # -w and -t after the command too.
+    args.command = args.command[:1]
+    while words:
+        w = words.pop(0)
+        if w in ("-w","--wait"):
+            args.wait = True
+        elif w in ("-t","--timeout") and words:
+            args.timeout = float(words.pop(0))
+        else:
+            args.command.append(w)
     if not args.command:
         parser.print_help()
         return 0
@@ -323,6 +413,63 @@ def Run(c,words,args):
     elif command == "key":
         Need(words,1,999,"key <key> ...")
         c.Press(words)
+    elif command == "ready":
+        Need(words,0,0,"ready")
+        if args.wait:
+            c.WaitReady(args.timeout)
+        return 0 if c.Status()[2] else 1
+    elif command == "type":
+        Need(words,1,999,"type <text>")
+        c.Type(" ".join(words),args.wait,args.timeout)
+    elif command == "screen":
+        Need(words,0,0,"screen")
+        for line in ScreenText(c.link.Command("SCREEN")):
+            print(line)
+    elif command == "regs":
+        for setting in words:
+            if "=" not in setting:
+                raise ControlError("usage : regs [reg=value ...]")
+            reg,value = setting.split("=",1)
+            if reg.upper() not in REGISTERS:
+                raise ControlError("No register {0}".format(reg))
+            c.link.Command("SETREG",reg.upper(),"{0:X}".format(Number(value)))
+        values = c.link.Command("REGS").split()
+        f = int(values[0],16) & 0xFF
+        flags = "".join(n if f & b else "-" for n,b in zip("SZHPC",[0x80,0x40,0x10,0x04,0x01]))
+        print("  ".join("{0}={1}".format(REGISTERS[i],values[i]) for i in range(6)) +
+              "  {0}  {1}  bank {2}".format(flags,"ei" if values[6] == "1" else "di",values[7]))
+    elif command == "peek":
+        Need(words,1,2,"peek <address> [count]")
+        address = Number(words[0])
+        count = Number(words[1]) if len(words) > 1 else 0x40
+        data = b""
+        while len(data) < count:
+            n = min(CHUNK,count - len(data))
+            data += bytes.fromhex(c.link.Command("PEEK","{0:X}".format(address + len(data)),"{0:X}".format(n)))
+        for i in range(0,len(data),16):
+            row = data[i:i+16]
+            text = "".join(chr(b) if 0x20 <= b < 0x7F else "." for b in row)
+            print("{0:04X}  {1:<48} {2}".format(address + i," ".join("{0:02X}".format(b) for b in row),text))
+    elif command == "poke":
+        Need(words,2,999,"poke <address> <byte> ...")
+        data = bytes(Number(w) & 0xFF for w in words[1:])
+        c.link.Command("POKE","{0:X}".format(Number(words[0])),Hex(data))
+    elif command == "times":
+        Need(words,0,1,"times [seconds]")
+        c.link.Command("TIMES")
+        start = time.time()
+        time.sleep(float(words[0]) if words else 5)
+        cpu,video,frame,frames,cycles = [int(v) for v in c.link.Command("TIMES").split()]
+        took = time.time() - start
+        if frames == 0:
+            raise ControlError("No frames run (paused ?)")
+        print("{0} frames in {1:.1f}s ({2:.1f} a second, 50 is real time), the CPU at {3:.2f}MHz".format(
+            frames,took,frames / took,cycles / took / 1e6))
+        print("a frame : {0:.0f}us, the CPU {1:.0f}us, the video {2:.0f}us, the rest {3:.0f}us (20000us is real time)".format(
+            frame / frames,cpu / frames,video / frames,(frame - cpu - video) / frames))
+    elif command == "reset":
+        Need(words,0,0,"reset")
+        c.link.Command("RESET")
     elif command == "pause":
         c.link.Command("PAUSE")
     elif command == "resume":
