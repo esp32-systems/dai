@@ -222,19 +222,19 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 ## 5. The order of work
 
-Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, **(done)** is added after its name, with the date and the pull request : `1. **The skeleton** (done, 20th December 2026, PR #1) : ...`.
+Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, its name is put in italics instead of bold : `1. *The skeleton* : ...`. The date and the pull request go in `documents/status.md`.
 
-1. **The skeleton** (done, 16th December 2026, PR #1) : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
-2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in pasmo source refused, for test programs) ; the CPU's speed on the board.
-3. **The machine, booting** (done, 16th December 2026, PR #3) : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
-4. **The keyboard** (done, 16th December 2026, PR #3) : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
-5. **The debugger** (done, 16th December 2026, PR #4) on F10, in every build. `-headless`, `-debug`.
-6. **control.py** (done, 16th December 2026, PR #4) : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
+1. *The skeleton* : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
+2. *The CPU* : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in pasmo source refused, for test programs) ; the CPU's speed on the board.
+3. *The machine, booting* : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
+4. *The keyboard* : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
+5. *The debugger* on F10, in every build. `-headless`, `-debug`.
+6. *control.py* : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
 7. **The tape, fast mode** (nearly done : `documents/status.md`) : records, the deck and its position, the motor, the traps ; single `.dai` files and directories. `LOAD`, `SAVE`, `LOADA`, `SAVEA`, `CHECK`, the monitor's R / W, `LOAD "NAME"` searching. BASIC games from `resources/games/` load and run ; then the multi-part ones from directories : `space invader` (a bootstrap loading the rest), `aliens`, `autoroute`, `dairunner`.
 8. **The composite tape** : `.dtp` read and written, `maketape.py`, `daitape.py` learning `.dtp`, `documents/tapeformat.md`. The multi-part games made into composites with their `boot` lines, and run by `-run`.
 9. **The tape menu** (F12), the tape popup (F8), `dai.cfg`, `-load`, `-run`, `-type`.
 10. **Sound** : the 8253, the noise, the volumes, stereo. `SOUND`, `NOISE`, `ENVELOPE` checked by ear and by a test harness. **Paddles.**
-11. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual or a real machine), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
+11. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual : there is no real machine to compare with), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
 12. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
 
 After the base machine, each as its own step, in an order to be chosen then : RS232, SD-DOS, the 9511, other memory sizes.

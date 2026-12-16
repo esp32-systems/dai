@@ -30,6 +30,7 @@ NAMES = [
     ("fixed","InputLine","the line input"),
     ("bank0","_RunEditAll10","the editor's wait for a key"),
     ("bank0","_RunEditGo10","the editor's wait for a key after BREAK"),
+    ("fixed","WaitForSpace","the tape's wait for a space (SAVE, CHECK ...)"),
     ("fixed","ColdStart","the reset"),
     ("bank3","UtilityScanKeyboard","the monitor's wait for a key : ready"),
     ("fixed","TapeReadLeader","tape trap : find a leader"),

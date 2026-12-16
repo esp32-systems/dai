@@ -10,6 +10,7 @@
 #define DAI_SYM_RunEditAll10_BANK            (0)
 #define DAI_SYM_RunEditGo10                  (0xE21F)                                // the editor's wait for a key after BREAK (bank0)
 #define DAI_SYM_RunEditGo10_BANK             (0)
+#define DAI_SYM_WaitForSpace                 (0xD6DA)                                // the tape's wait for a space (SAVE, CHECK ...) (fixed)
 #define DAI_SYM_ColdStart                    (0xC719)                                // the reset (fixed)
 #define DAI_SYM_UtilityScanKeyboard          (0xEF83)                                // the monitor's wait for a key : ready (bank3)
 #define DAI_SYM_UtilityScanKeyboard_BANK     (3)
