@@ -115,7 +115,7 @@ The hardware is in `resources/hardware.md` (Display). In short :
 
 - A frame walks the line list from the top of RAM down. Each line : a mode byte (height (n+1) x 2 scans, 88 / 176 / 352 / 528 dots, 4 or 16 colour, graphics or text) and a colour byte (load one of the four colour registers ; *unit colour*, one data word repeated), then data in pairs of bytes, eight dots a pair.
 - 4 colour graphics, 16 colour graphics (with the background that changes only when its foreground is first used), 4 and 16 colour text.
-- Text from the character ROM, which the processor cannot see : `nch.bin` (4K, 256 characters of 16 rows) from `/aux/claude/old/daibasic/roms/`, copied into `documents/`. Checked here : it is the character set, with the left dot in bit 0 (read with bit 7 on the left, B comes out mirrored). Which rows of the 16 are shown, and the cell width, to be settled against the ROM's screen and the manual's pictures.
+- Text from the character ROM, which the processor cannot see : `nch.bin` (4K, 256 characters of 16 rows) from `/aux/claude/old/daibasic/roms/`, copied into `documents/` as `character.bin`. Checked here : it is the character set, with the left dot in bit 0 (read with bit 7 on the left, B comes out mirrored). Which rows of the 16 are shown, and the cell width, to be settled against the ROM's screen and the manual's pictures.
 - The 16 colours from their names in the manual (`resources/hardware.md`, Colours) ; the RGB values chosen here and listed in `documents/library/daivideo.md`.
 - **Output** : the widest line is 528 dots, the ROM's text keeps 3 blank characters each side, so the middle 512 dots are shown, doubled across to 1024 ; the picture's lines are scaled down to 768. What one "scan" of the mode byte is on the television (a line of one field, or of the interlaced frame), how many the frame has, and where the picture starts, are to be found first (the schematics' video timing sheets, not yet compared, and the ROM's mode tables) and noted in `daivideo.md`. If the picture is 256 field lines, it is 3 high, as the QL is.
 - Drawn a line at a time at the end of each scanline's CPU time, so a program changing the line list or a colour mid-frame is seen where it would be. Only redraw what changed, as the QL does, once it works.
@@ -220,7 +220,7 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 - **Firmware V1.1**, built from `rom-source/` (`make` there rebuilds the three images and checks their SHA-256 against the originals). The app uses the committed `rom-source/fixed.bin`, `bank1.bin`, `bank2.bin` through `bin2c.py`, so building the emulator needs neither pasmo nor the originals.
 - **The two bank ROMs are not split.** Each is one real 8K chip. Joined, `bank1.bin` then `bank2.bin`, they make one 16K array in which bank n starts at n x $1000, so the bank at $E000 is `banks + (fd06 >> 6) * 0x1000` : one pointer, changed when $FD06 is written. (MAME's four 4K files, and `rom-source/`'s four pieces, are not needed here : the source is in four only because pasmo has no `phase`.)
-- **The character ROM** `nch.bin`, copied from `/aux/claude/old/daibasic/roms/` into `documents/`.
+- **The character ROM** `nch.bin`, copied from `/aux/claude/old/daibasic/roms/` into `documents/` as `character.bin`.
 - `romsymbols.py` makes `dai_symbols.h` from `rom-source/build/*.sym` : the names the emulator uses (the tape routines, the line input, the keyboard buffer, `screenBottom`, `programStart` ...). A change to the ROM source moves them with it.
 - `dai.rom` / `-rom` on the storage replacing them, as `ql.rom` does : later, if a V1.0 or patched ROM is wanted (the traps would then be found by pattern, not symbols).
 - `documents/roms.md` : where the ROMs came from and what is known of their terms (still to find out, as JS's was for the QL).
@@ -281,9 +281,11 @@ Proposed here, to confirm :
 8. **Saving** : appended to the deck's composite or directory ; a lone `.dai` is not changed, the record goes to `saves.dtp` (section 3.6).
 9. **48K only** in the base machine.
 
+Made later (16th December 2026) :
+
+10. **The ROMs and the games are committed** : `rom-source/` (the source and the three images, and the patched fixed ROM) and `resources/` (the research, the games and their `.dtp` tapes), by the request. The character ROM's origin is still to be written up (`documents/roms.md`).
+
 Still open :
 
-10. **The ROMs' terms** for distribution, and the character ROM's origin (`documents/roms.md`).
-11. **The games** in `resources/games/` belong to their authors : test material kept locally, or committed (the QL committed `software/` in the end) ?
 12. **The video's timing** (what a scan is, lines in a frame, memory contention) : from the schematics' timing sheets, in step 3 and step 12.
 13. **The keyboard mapping** : done as letters by position, everything else by character (step 4) ; to confirm.

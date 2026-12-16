@@ -1,5 +1,5 @@
-# Made from documents/nch.bin and rom-source/*.bin by the Makefile.
-nch_rom.c
+# Made from documents/character.bin and rom-source/*.bin by the Makefile.
+character_rom.c
 fixed_rom.c
 fixed_patched_rom.c
 bank1_rom.c

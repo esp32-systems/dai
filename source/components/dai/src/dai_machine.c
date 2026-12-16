@@ -84,7 +84,7 @@ static inline uint8_t _Fetch(uint16_t a) {
  * @param      fixedRom   The fixed ROM, 8K (rom-source/fixed.bin)
  * @param      bank1Rom   Banks 0 and 1, 8K (bank1.bin)
  * @param      bank2Rom   Banks 2 and 3, 8K (bank2.bin)
- * @param      charRom    The character ROM, 4K (documents/nch.bin)
+ * @param      charRom    The character ROM, 4K (documents/character.bin)
  *
  * @return     true
  */

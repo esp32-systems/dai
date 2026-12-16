@@ -22,8 +22,8 @@
 #include "dai_module.h"
 #include <string.h>
 
-extern const uint8_t nchRom[],fixedRom[],fixed_patchedRom[],bank1Rom[],bank2Rom[];  // Made by bin2c.py
-extern const uint32_t nchRom_size,fixedRom_size,fixed_patchedRom_size,bank1Rom_size,bank2Rom_size;
+extern const uint8_t characterRom[],fixedRom[],fixed_patchedRom[],bank1Rom[],bank2Rom[];  // Made by bin2c.py
+extern const uint32_t characterRom_size,fixedRom_size,fixed_patchedRom_size,bank1Rom_size,bank2Rom_size;
 
 #define FRAME_US        (20000)                                                     // 50 frames a second
 
@@ -51,12 +51,12 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     STGInitialise();
     _Options();
-    if (nchRom_size != DAI_CHARROM_SIZE || fixedRom_size != DAI_ROM_FIXED_SIZE || fixed_patchedRom_size != DAI_ROM_FIXED_SIZE || bank1Rom_size != 0x2000 || bank2Rom_size != 0x2000) {
+    if (characterRom_size != DAI_CHARROM_SIZE || fixedRom_size != DAI_ROM_FIXED_SIZE || fixed_patchedRom_size != DAI_ROM_FIXED_SIZE || bank1Rom_size != 0x2000 || bank2Rom_size != 0x2000) {
         LOG("The ROMs are not the right size");
         while (COMAppRunning()) COMUpdate();
         return 1;
     }
-    DAIInitialise(originalRom ? fixedRom : fixed_patchedRom,bank1Rom,bank2Rom,nchRom);
+    DAIInitialise(originalRom ? fixedRom : fixed_patchedRom,bank1Rom,bank2Rom,characterRom);
     LOG("DAI running, 48K");
     uint64_t next = COMClockMicroseconds(),busy = 0,cycles = cpu8080.totalCycles,timed = next;
     uint32_t frames = 0;
