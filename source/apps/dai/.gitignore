@@ -1,5 +1,7 @@
-# Made from documents/character.bin and rom-source/*.bin by the Makefile.
+# Made from documents/character.bin, carton.h and rom-source/*.bin by the Makefile.
 character_rom.c
+character_carton_rom.c
+character_carton.bin
 fixed_rom.c
 fixed_patched_rom.c
 bank0_rom.c

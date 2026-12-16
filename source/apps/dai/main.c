@@ -15,6 +15,7 @@
 //          -fast               Run flat out
 //          -originalrom        The DAI's own fixed ROM, not the patched one (its start
 //                              screen dark blue, "DAI Personal Computer" centred)
+//          -originalfont       The DAI's own characters, not Carton's (documents/carton.h)
 //
 
 #include "daipc.h"
@@ -25,13 +26,14 @@
 #endif
 #include <string.h>
 
-extern const uint8_t characterRom[],fixedRom[],fixed_patchedRom[],bank0Rom[],bank1Rom[],bank2Rom[],bank3Rom[];   // bin2c.py
-extern const uint32_t characterRom_size,fixedRom_size,fixed_patchedRom_size,bank0Rom_size,bank1Rom_size,bank2Rom_size,bank3Rom_size;
+extern const uint8_t characterRom[],characterCartonRom[],fixedRom[],fixed_patchedRom[],bank0Rom[],bank1Rom[],bank2Rom[],bank3Rom[];   // bin2c.py
+extern const uint32_t characterRom_size,characterCartonRom_size,fixedRom_size,fixed_patchedRom_size,bank0Rom_size,bank1Rom_size,bank2Rom_size,bank3Rom_size;
 
 #define FRAME_US        (20000)                                                     // 50 frames a second
 
 static bool fast = false;
 static bool originalRom = false;
+static bool originalFont = false;
 
 /**
  * @brief      Read the command line (the runtime's ; the board has none).
@@ -40,6 +42,7 @@ static void _Options(void) {
     for (int i = 0;i < COMArgumentCount();i++) {
         if (strcmp(COMArgument(i),"-fast") == 0) fast = true;
         if (strcmp(COMArgument(i),"-originalrom") == 0) originalRom = true;
+        if (strcmp(COMArgument(i),"-originalfont") == 0) originalFont = true;
     }
 }
 
@@ -54,13 +57,13 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     STGInitialise();
     _Options();
-    if (characterRom_size != DAI_CHARROM_SIZE || fixedRom_size != DAI_ROM_FIXED_SIZE || fixed_patchedRom_size != DAI_ROM_FIXED_SIZE || bank0Rom_size != DAI_ROM_BANK_SIZE || bank1Rom_size != DAI_ROM_BANK_SIZE || bank2Rom_size != DAI_ROM_BANK_SIZE || bank3Rom_size != DAI_ROM_BANK_SIZE) {
+    if (characterRom_size != DAI_CHARROM_SIZE || characterCartonRom_size != DAI_CHARROM_SIZE || fixedRom_size != DAI_ROM_FIXED_SIZE || fixed_patchedRom_size != DAI_ROM_FIXED_SIZE || bank0Rom_size != DAI_ROM_BANK_SIZE || bank1Rom_size != DAI_ROM_BANK_SIZE || bank2Rom_size != DAI_ROM_BANK_SIZE || bank3Rom_size != DAI_ROM_BANK_SIZE) {
         LOG("The ROMs are not the right size");
         while (COMAppRunning()) COMUpdate();
         return 1;
     }
     const uint8_t *banks[4] = { bank0Rom,bank1Rom,bank2Rom,bank3Rom };
-    DAIInitialise(originalRom ? fixedRom : fixed_patchedRom,banks,characterRom);
+    DAIInitialise(originalRom ? fixedRom : fixed_patchedRom,banks,originalFont ? characterRom : characterCartonRom);
     #ifdef CPU_DEBUGGER
     DBGSetIdle(CTLUpdate);                                                          // control.py, while it is stopped
     #endif
