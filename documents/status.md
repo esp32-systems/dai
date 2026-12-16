@@ -110,7 +110,7 @@ Checked by hand on the PC (fast mode) :
 3. ~~Whether there is a SingleStepTests 8080 set~~ : there isn't (step 2).
 4. ~~Whether the ROMs and games are committed~~ : they are (plan, section 7). The character ROM's origin, for `documents/roms.md`.
 5. What 88 and 352 dot text lines hold (taken as one pair more than shown, as 176 does).
-6. Start addresses of Acrobates, Bearing and Breakout (machine code).
+6. ~~Start addresses of Acrobates, Bearing and Breakout~~ : Acrobates and Breakout are BASIC saved as machine code (`UT`, `R`, `B`, `RUN`), Bearing `G400`.
 
 ## Notes
 
