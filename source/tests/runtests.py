@@ -16,6 +16,7 @@
 #       until it is ready again ; the lines after it starting "= " must then be on the
 #       screen, in that order, below what was typed (trailing spaces ignored). "#" starts
 #       a comment. "! command" runs control.py with that command (tape, wind, key ...),
+#       "$ command" too, and the "= " lines after it must then be in what it printed,
 #       "@ n" waits n seconds, "> text" types text without waiting for ready ("\n" is
 #       RETURN, "> " alone a space). Every test starts from a reset, at BASIC's prompt,
 #       with the deck empty.
@@ -56,10 +57,11 @@ def RunTest(fileName):
     failures = []
     pending = None                                                                  # The line typed, and the
     expected = []                                                                   # lines expected after it.
+    output = None                                                                   # Or a "$" command's output
     def Check():
         if pending is None:
             return
-        screen = Screen()
+        screen = Screen() if output is None else ["*" + pending] + [l.rstrip() for l in output.split("\n")]
         start = 0                                                                   # Below the line typed (its last
         for i,line in enumerate(screen):                                            # appearance), in order.
             if line.startswith("*" + pending[:30].rstrip()):
@@ -79,9 +81,12 @@ def RunTest(fileName):
             expected.append(line[2:].rstrip())
             continue
         Check()
-        pending,expected = None,[]
+        pending,expected,output = None,[],None
         if line.startswith("! "):
             Control(*line[2:].split())
+        elif line.startswith("$ "):
+            output = Control(*line[2:].split())
+            pending = line[2:]
         elif line.startswith(">"):
             Control("type",line[2:] if len(line) > 2 else " ")
             pending = line[2:].replace("\\n","") if len(line) > 2 else None

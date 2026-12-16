@@ -86,6 +86,14 @@ static inline uint8_t _Fetch(uint16_t a) {
 #define CPU_INTERRUPT_ACK() TICCAcknowledge()
 #include "cpu_execute.h"
 
+/**
+ * @brief      The CPU's cycles since the reset, exactly : the instructions of the line being
+ *             run too (totalCycles adds them only at its end). The 8253 counts by it.
+ */
+uint64_t DAICycles(void) {
+    return cpu8080.totalCycles + _cpuCycles;
+}
+
 #ifdef CPU_DEBUGGER
 /**
  * @brief      The debugger's line about the machine : the ROM bank, and the reset mapping.
@@ -110,6 +118,7 @@ bool DAIInitialise(const uint8_t *fixed,const uint8_t *const banks[4],const uint
     memcpy(fixedRom,fixed,DAI_ROM_FIXED_SIZE);
     for (int i = 0;i < 4;i++) memcpy(bankRoms + i * DAI_ROM_BANK_SIZE,banks[i],DAI_ROM_BANK_SIZE);
     DAIVideoInitialise(ram,charRom);
+    DAISoundInitialise();
     DAIReset();
     #ifdef CPU_DEBUGGER
     DBGSetInfo(_DebuggerInfo);
@@ -187,6 +196,7 @@ static uint64_t cpuTime,videoTime,frameTime,timedFrames;                        
 void DAIRunFrame(void) {
     uint64_t start = COMClockMicroseconds(),t0,t1;
     DAIKeyboardUpdate();
+    DAIPaddleUpdate();
     DAITypeUpdate();
     DAIVideoStartFrame();
     for (int line = 0;line < DAI_FRAME_LINES;line++) {

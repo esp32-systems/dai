@@ -1,0 +1,25 @@
+# Sound and paddles : what BASIC's SOUND and NOISE set in the 8253 and the volumes, and
+# PDL and the buttons read from the paddles (set through control.py). Volume 15 under
+# ENVELOPE 0 15 comes out as 14 : the ROM multiplies the two and divides by 16.
+ENVELOPE 0 15
+SOUND 0 0 15 0 FREQ(440)
+SOUND 2 0 15 0 FREQ(1000)
+NOISE 0 15
+@ 1
+$ sound
+= oscillator 0 : 440Hz, volume 14
+= oscillator 2 : 1000Hz, volume 14
+= noise : volume 14
+SOUND OFF
+$ sound
+= oscillator 0 : 440Hz, volume 0
+= noise : volume 0
+! paddle 0 100
+! paddle 4 200
+! paddle 2 255
+PRINT PDL(0);PDL(4);PDL(1);PDL(2)
+=  100 200 0 255
+! paddle buttons 2
+PRINT PEEK(#FD00) IAND #30
+=  32
+! paddle buttons 0

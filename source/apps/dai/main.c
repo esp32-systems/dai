@@ -10,8 +10,9 @@
 // *******************************************************************************************
 //
 //      Runs the DAI in real time, a frame every 50th of a second. F12 is the tape menu, F8
-//      the tape popup (dai_tapemenu.c), F10 the debugger. The menu's choices are kept in
-//      dai.cfg ; these options, in the runtime (as make run ARGS="..."), are used over it :
+//      the tape popup (dai_tapemenu.c), F10 the debugger, and F11, held, runs it flat out
+//      (warp). The menu's choices are kept in dai.cfg ; these options, in the runtime (as
+//      make run ARGS="..."), are used over it :
 //
 //          -speed 2|4|16|unlimited The 8080 at 2MHz (the DAI's), 4MHz, 16MHz, or flat out
 //          -fast                   The same as -speed unlimited
@@ -32,6 +33,8 @@
 #include "daipc.h"
 #include "cpu_module.h"
 #include "dai_module.h"
+#include "keyboard_module.h"
+#include "usb_keycodes.h"
 #ifdef CPU_DEBUGGER
 #include "cpu_debugger.h"
 #endif
@@ -102,7 +105,8 @@ int MAINPROGRAM(void) {
         CTLUpdate();                                                                // Commands from the PC
         uint64_t now = COMClockMicroseconds();
         if (DAITapeMenuUpdate()) { COMUpdate();next = now;continue; }               // The menu open : the DAI stopped.
-        bool flatOut = daiConfig.speed == DAI_SPEED_UNLIMITED || DAIBootIsStarting() || DAITapeMotor();
+        bool flatOut = daiConfig.speed == DAI_SPEED_UNLIMITED || DAIBootIsStarting() || DAITapeMotor() ||
+                                                                KBDIsUSBKeyDown(KEY_F11);           // F11 held : warp
         if (flatOut) next = now;                                                    // Flat out : no waiting.
         if (now >= next && !CTLIsPaused()) {
             if (now - next > 10 * FRAME_US) next = now;                             // Too far behind : catch up.
