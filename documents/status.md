@@ -9,8 +9,8 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | - | The plan and this file | PR #1 |
 | 1 | The skeleton : hardware layer, runtime, control ; a test pattern, on the PC and the board | PR #1 |
 | 2 | The CPU : generated 8080 (Z80 mnemonics), the four test programs passing, the disassembler, `check8080.py` | PR #2 |
-| 3 | The machine booting : memory map, reset trick, banks, TICC, IN7, the video's line list, the frame | branch `machine`, not pushed |
-| 4 | The keyboard : the matrix, the PC's keys, typing ; `PRINT`, `RUN`, `LIST`, `EDIT`, `MODE 3`, `MODE 5`, `MODE 6`, `DRAW`, `FILL` | branch `machine`, not pushed |
+| 3 | The machine booting : memory map, reset trick, banks, TICC, IN7, the video's line list, the frame | PR #3 |
+| 4 | The keyboard : the matrix, the PC's keys, typing ; `PRINT`, `RUN`, `LIST`, `EDIT`, `MODE 3`, `MODE 5`, `MODE 6`, `DRAW`, `FILL` | PR #3 |
 
 ## Step 1
 
