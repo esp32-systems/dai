@@ -48,3 +48,6 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
+
+# The games as .wav recordings (16MB) : kept locally, not committed.
+resources/games/wav.zip

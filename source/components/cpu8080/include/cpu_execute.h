@@ -44,6 +44,9 @@
 #pragma once
 
 #include "cpu_module.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 
 #ifndef CPU_READ8
 #error "Define CPU_READ8(address) before including cpu_execute.h"

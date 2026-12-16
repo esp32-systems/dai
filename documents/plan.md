@@ -6,7 +6,7 @@ The first goal is **the base machine with tape only** : the 8080, 48K, the ROMs,
 
 ## 0. Conventions
 
-- **Z80 mnemonics throughout**, although the DAI has an 8080A. The disassembler, the debugger, the instruction table the CPU is generated from, comments in C, the documents and any assembler written here (demos, test programs) all say `ld a,(hl)`, `ld hl,(nn)`, `ex de,hl`, `jp nz,nn`, `push af`, never `MOV A,M`, `LHLD`, `XCHG`, `JNZ`, `PUSH PSW`. The ROM source in `rom-source/` already does this (pasmo). Register pairs are AF, BC, DE, HL, SP ; the flags are shown as S Z H P C (the 8080's AC is H, and P is always parity : the 8080 has no overflow flag, so `jp pe` / `jp po` test parity after arithmetic too).
+- **Z80 mnemonics throughout**, although the DAI has an 8080A. The disassembler, the debugger, the instruction table the CPU is generated from, comments in C, the documents and any assembler written here (test programs) all say `ld a,(hl)`, `ld hl,(nn)`, `ex de,hl`, `jp nz,nn`, `push af`, never `MOV A,M`, `LHLD`, `XCHG`, `JNZ`, `PUSH PSW`. The ROM source in `rom-source/` already does this (pasmo). Register pairs are AF, BC, DE, HL, SP ; the flags are shown as S Z H P C (the 8080's AC is H, and P is always parity : the 8080 has no overflow flag, so `jp pe` / `jp po` test parity after arithmetic too).
 - Only the 8080's instructions exist. Z80-only instructions (`jr`, `djnz`, `ex af,af'`, `exx`, IX / IY, the CB / DD / ED / FD prefixes) are not in the table : those opcodes are the 8080's undocumented aliases (below).
 - **No code is copied from outside `/aux/claude`.** MAME, and anything else outside, may be read for behaviour, never copied. Code from `/aux/claude` (the QL and C65 emulators, `resources/`, `rom-source/`) may be copied and adapted. So, unlike the QL, there is no licence to match.
 - The QL's working rules : every change through a pull request on Codeberg (`codeberg.org/paulscottrobson/dai-computer`), the file header style, the commit message style, documents updated when what the user sees changes.
@@ -66,7 +66,6 @@ source/components/
                       dai_tapemenu.c   the F12 menu, the F8 tape popup
                       dai_config.c     dai.cfg
 source/apps/dai/    The emulator. The ROMs from rom-source/*.bin and the character ROM, by bin2c.py
-source/demos/       Demos : DAI BASIC wherever possible, assembler (Z80 mnemonics, 8080 only) where needed
 source/scripts/     control.py, bin2c.py, daitape.py, maketape.py, romsymbols.py, check8080.py
 rom-source/         Stays where it is : the ROM source, and the three ROM images built from it
 documents/          system.info, specification.md, limits.md, gettingstarted.md, install.md,
@@ -115,7 +114,7 @@ The hardware is in `resources/hardware.md` (Display). In short :
 
 - A frame walks the line list from the top of RAM down. Each line : a mode byte (height (n+1) x 2 scans, 88 / 176 / 352 / 528 dots, 4 or 16 colour, graphics or text) and a colour byte (load one of the four colour registers ; *unit colour*, one data word repeated), then data in pairs of bytes, eight dots a pair.
 - 4 colour graphics, 16 colour graphics (with the background that changes only when its foreground is first used), 4 and 16 colour text.
-- Text from the character ROM, which the processor cannot see : `nch.bin` (4K, 256 characters of 16 rows) from `/aux/claude/old/daibasic/roms/`, copied into `documents/`. Checked here : it is the character set, with the left dot in bit 0 (read with bit 7 on the left, B comes out mirrored). Which rows of the 16 are shown, and the cell width, to be settled against the ROM's screen and the manual's pictures.
+- Text from the character ROM, which the processor cannot see : `nch.bin` (4K, 256 characters of 16 rows) from `/aux/claude/old/daibasic/roms/`, copied into `documents/` as `character.bin`. Checked here : it is the character set, with the left dot in bit 0 (read with bit 7 on the left, B comes out mirrored). Which rows of the 16 are shown, and the cell width, to be settled against the ROM's screen and the manual's pictures.
 - The 16 colours from their names in the manual (`resources/hardware.md`, Colours) ; the RGB values chosen here and listed in `documents/library/daivideo.md`.
 - **Output** : the widest line is 528 dots, the ROM's text keeps 3 blank characters each side, so the middle 512 dots are shown, doubled across to 1024 ; the picture's lines are scaled down to 768. What one "scan" of the mode byte is on the television (a line of one field, or of the interlaced frame), how many the frame has, and where the picture starts, are to be found first (the schematics' video timing sheets, not yet compared, and the ROM's mode tables) and noted in `daivideo.md`. If the picture is 256 field lines, it is 3 high, as the QL is.
 - Drawn a line at a time at the end of each scanline's CPU time, so a program changing the line list or a colour mid-frame is seen where it would be. Only redraw what changed, as the QL does, once it works.
@@ -218,9 +217,9 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 
 ## 4. The ROMs
 
-- **Firmware V1.1**, built from `rom-source/` (`make` there rebuilds the three images and checks their SHA-256 against the originals). The app uses the committed `rom-source/fixed.bin`, `bank1.bin`, `bank2.bin` through `bin2c.py`, so building the emulator needs neither pasmo nor the originals.
-- **The two bank ROMs are not split.** Each is one real 8K chip. Joined, `bank1.bin` then `bank2.bin`, they make one 16K array in which bank n starts at n x $1000, so the bank at $E000 is `banks + (fd06 >> 6) * 0x1000` : one pointer, changed when $FD06 is written. (MAME's four 4K files, and `rom-source/`'s four pieces, are not needed here : the source is in four only because pasmo has no `phase`.)
-- **The character ROM** `nch.bin`, copied from `/aux/claude/old/daibasic/roms/` into `documents/`.
+- **Firmware V1.1**, built from `rom-source/` (`make` there rebuilds the five images and checks their SHA-256 against the originals). The app uses the committed `rom-source/fixed.bin`, `fixed_patched.bin`, `bank0.bin` to `bank3.bin` through `bin2c.py`, so building the emulator needs neither pasmo nor the originals.
+- **The four banks, one each** (changed 16th December 2026, asked for) : `rom-source/bank0/` to `bank3/` and `bank0.bin` to `bank3.bin`, 4K each, as MAME's `dai00` to `dai03`. On the board two banks share an 8K chip. The emulator joins them into one 16K array in which bank n starts at n x $1000, so the bank at $E000 is `banks + (fd06 >> 6) * 0x1000` : one pointer, changed when $FD06 is written.
+- **The character ROM** `nch.bin`, copied from `/aux/claude/old/daibasic/roms/` into `documents/` as `character.bin`.
 - `romsymbols.py` makes `dai_symbols.h` from `rom-source/build/*.sym` : the names the emulator uses (the tape routines, the line input, the keyboard buffer, `screenBottom`, `programStart` ...). A change to the ROM source moves them with it.
 - `dai.rom` / `-rom` on the storage replacing them, as `ql.rom` does : later, if a V1.0 or patched ROM is wanted (the traps would then be found by pattern, not symbols).
 - `documents/roms.md` : where the ROMs came from and what is known of their terms (still to find out, as JS's was for the QL).
@@ -230,19 +229,18 @@ Not representable : programs with their own tape format (turbo loaders, a differ
 Each step ends with something that can be seen and checked, and goes in as its own pull request. When a step is finished, **(done)** is added after its name, with the date and the pull request : `1. **The skeleton** (done, 20th December 2026, PR #1) : ...`.
 
 1. **The skeleton** (done, 16th December 2026, PR #1) : the environment, hardware layer, runtime and `control` copied from the QL, renamed, building for the board and the PC ; an empty `dai` app showing a test pattern on both.
-2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in a pasmo listing refused, for demos and tests) ; the CPU's speed on the board.
-3. **The machine, booting** : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
-4. **The keyboard** : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
-5. **The debugger** on F10, in every build. `-headless`, `-debug`.
-6. **control.py** : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
+2. **The CPU** (done, 16th December 2026, PR #2) : the table (Z80 mnemonics, 8080 timings), the generator, `cpu8080` ; `8080PRE`, `TST8080`, `CPUTEST`, `8080EXM` passing ; the disassembler ; `check8080.py` (Z80-only instructions in pasmo source refused, for test programs) ; the CPU's speed on the board.
+3. **The machine, booting** (done, 16th December 2026, PR #3) : the memory map, the reset trick, the banks, the TICC's timers and interrupts, IN7, the video's line list with the character ROM, the frame. The banner appears. The display's geometry settled (section 3.3).
+4. **The keyboard** (done, 16th December 2026, PR #3) : the matrix, the PC keys, the start key. `PRINT 1+1` typed on the PC's keyboard works. All four ROM banks exercised : `MODE 6`, `DRAW`, `LIST`, an `EDIT`.
+5. **The debugger** (done, 16th December 2026, PR #4) on F10, in every build. `-headless`, `-debug`.
+6. **control.py** (done, 16th December 2026, PR #4) : type, screen, ready, peek, poke, regs, reset, pause, key, shot. The headless test of section 6.
 7. **The tape, fast mode** : records, the deck and its position, the motor, the traps ; single `.dai` files and directories. `LOAD`, `SAVE`, `LOADA`, `SAVEA`, `CHECK`, the monitor's R / W, `LOAD "NAME"` searching. BASIC games from `resources/games/` load and run ; then the multi-part ones from directories : `space invader` (a bootstrap loading the rest), `aliens`, `autoroute`, `dairunner`.
 8. **The composite tape** : `.dtp` read and written, `maketape.py`, `daitape.py` learning `.dtp`, `documents/tapeformat.md`. The multi-part games made into composites with their `boot` lines, and run by `-run`.
 9. **The tape menu** (F12), the tape popup (F8), `dai.cfg`, `-load`, `-run`, `-type`.
 10. **The tape, real mode** : the signal in and out, `.wav` decks, `-realtape`. Every game loaded in both modes gives the same memory. A program with its own loader, if one is found among the games.
 11. **Sound** : the 8253, the noise, the volumes, stereo. `SOUND`, `NOISE`, `ENVELOPE` checked by ear and by a test harness. **Paddles.**
 12. **Timing** : the 8080's cycles at 2MHz checked against the DAI (a BASIC loop timed against a figure from the manual or a real machine), video memory contention if there is any, the speeds, flat out measured on the board and the PC.
-13. **The demos** : in DAI BASIC wherever possible (text, graphics in each mode, colour, sound), one in assembler (Z80 mnemonics, 8080 only, pasmo, `check8080.py`), on a composite tape with a menu.
-14. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
+13. **The documents** : README table, system.info, gettingstarted, limits, install, library/*.md, scripts/*.md, tapeformat.md.
 
 After the base machine, each as its own step, in an order to be chosen then : RS232, SD-DOS, the 9511, other memory sizes.
 
@@ -260,7 +258,7 @@ pkill -x dai
 
 - The CPU against the 8080 test programs, after any change to it.
 - Boot to BASIC headless before each pull request.
-- A set of BASIC programs in `source/demos/tests` (arithmetic, strings, graphics modes, `SAVE` then `LOAD` on a tape, a machine code record run by the monitor), run by a script, checking the screen.
+- A set of BASIC programs in `source/tests` (arithmetic, strings, graphics modes, `SAVE` then `LOAD` on a tape, a machine code record run by the monitor), run by a script, checking the screen.
 - Tape : every file in `resources/games/` read by the image reader with its checksums ; the multi-part games run from composites ; fast and real mode giving the same memory.
 - Anything touching start up or memory : flashed to the board, checked it boots.
 
@@ -281,9 +279,11 @@ Proposed here, to confirm :
 8. **Saving** : appended to the deck's composite or directory ; a lone `.dai` is not changed, the record goes to `saves.dtp` (section 3.6).
 9. **48K only** in the base machine.
 
+Made later (16th December 2026) :
+
+10. **The ROMs and the games are committed** : `rom-source/` (the source and the three images, and the patched fixed ROM) and `resources/` (the research, the games and their `.dtp` tapes), by the request. The character ROM's origin is still to be written up (`documents/roms.md`).
+
 Still open :
 
-10. **The ROMs' terms** for distribution, and the character ROM's origin (`documents/roms.md`).
-11. **The games** in `resources/games/` belong to their authors : test material kept locally, or committed (the QL committed `software/` in the end) ?
 12. **The video's timing** (what a scan is, lines in a frame, memory contention) : from the schematics' timing sheets, in step 3 and step 12.
 13. **The keyboard mapping** : done as letters by position, everything else by character (step 4) ; to confirm.

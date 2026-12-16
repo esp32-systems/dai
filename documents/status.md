@@ -9,15 +9,17 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | - | The plan and this file | PR #1 |
 | 1 | The skeleton : hardware layer, runtime, control ; a test pattern, on the PC and the board | PR #1 |
 | 2 | The CPU : generated 8080 (Z80 mnemonics), the four test programs passing, the disassembler, `check8080.py` | PR #2 |
-| 3 | The machine booting : memory map, reset trick, banks, TICC, IN7, the video's line list, the frame | branch `machine`, not pushed |
-| 4 | The keyboard : the matrix, the PC's keys, typing ; `PRINT`, `RUN`, `LIST`, `EDIT`, `MODE 3`, `MODE 5`, `MODE 6`, `DRAW`, `FILL` | branch `machine`, not pushed |
+| 3 | The machine booting : memory map, reset trick, banks, TICC, IN7, the video's line list, the frame | PR #3 |
+| 4 | The keyboard : the matrix, the PC's keys, typing ; `PRINT`, `RUN`, `LIST`, `EDIT`, `MODE 3`, `MODE 5`, `MODE 6`, `DRAW`, `FILL` | PR #3 |
+| 5 | The debugger on F10 : registers, flags, step, step over, breakpoints, the stack, the ROM bank ; control works while stopped | PR #4 |
+| 6 | `control.py` type, screen, ready, regs, peek, poke, reset ; `source/tests/runtests.py`, 5 BASIC tests passing headless. The ROM source split into `bank0` to `bank3` | PR #4 |
 
 ## Step 1
 
 - Copied from the QL emulator : the environment, the hardware layer (common display usb keyboard hid sound storage), the SDL3 runtime, control, `bin2c.py`, `control.py`, the top `Makefile` and `.gitignore`. `qlpc.h` is `daipc.h`, `qlpc_download` is `daipc_download`, the window is "DAI Runtime System". The QL's parts are gone from the part lists ; the debugger will be taken from `cpu8080/debugger`.
 - `control` keeps the link, the file commands, SHOT, KEY, PAUSE and RESUME (HELLO answers DAICONTROL ; STATUS's typing and ready are 0 until step 6). `control.py` the same.
 - `.gitignore` : `rom-source/build/` is kept (the symbols).
-- `documents/nch.bin` : the character ROM, copied in. Built into the app by `bin2c.py`.
+- `documents/character.bin` : the character ROM, copied in (from `nch.bin` ; renamed later). Built into the app by `bin2c.py`.
 - `source/apps/dai` : a test pattern, the 16 colours (RGB values chosen from the manual's names) and the 256 characters. Shown right : the left dot is bit 0. The characters use the top 8 or so of their 16 rows.
 - Checked : builds and runs on the PC (headless, `control.py -r shot` and `ls`) ; on the board (flashed, `control.py shot` the same picture as the PC's).
 
@@ -45,7 +47,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 
 | Where | What |
 | --- | --- |
-| `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank1.bin`, `bank2.bin` and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
+| `rom-source/` | The V1.1 firmware as source (pasmo, Z80 mnemonics) : `make` rebuilds `fixed.bin`, `bank0.bin` to `bank3.bin` (and `fixed_patched.bin`) and checks them against the originals (in `/aux/claude/old/daibasic/roms/`, the Makefile's `../../roms`). `build/*.sym` has every label. |
 | `resources/hardware.md` | The hardware, from the manual, the firmware and the schematics. The plan relies on it. |
 | `resources/dai-files.md` | The `.dai` / `.bas` / `.bin` / `.tab` file layout and its checksum. |
 | `resources/daitape.py` | `.dai` to `.wav` and back, several programs to one recording. To move to `source/scripts/`. |
@@ -54,7 +56,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 | `resources/semicompiler.md`, `findings.md` | How BASIC encodes lines ; what was learned rebuilding the ROMs (and a V1.1 bug). |
 | `resources/games/` | 60 games, `.dai` and others, `wav.zip`, notes. Several are in parts (plan, section 3.7). |
 | `documents/` | The reference manual, the handbook, the manual's listings (zip). |
-| `/aux/claude/old/daibasic/roms/nch.bin` | The character ROM (checked : 256 characters of 16 rows, left dot in bit 0). To copy into `documents/`. |
+| `/aux/claude/old/daibasic/roms/nch.bin` | The character ROM (checked : 256 characters of 16 rows, left dot in bit 0). Copied in as `documents/character.bin`. |
 | `/aux/claude/sinclair-ql` | The emulator this one is built like : its environment, hardware layer, runtime, control, debugger and scripts are copied in step 1. |
 
 ## To find out (before the step that needs it)
@@ -62,7 +64,7 @@ Written 16th December 2026. The plan is `documents/plan.md` ; its order of work 
 1. The bytes between the leader and the type byte (the $55 flag, a sync bit) : `TapeReadHeader` / `TapeWriteHeader` ($D3F4 / $D40C), before the tape traps (step 7).
 2. The video : what a "scan" of the mode byte is, lines in a frame, where the picture starts, which rows of each character are shown, memory contention (steps 3 and 12).
 3. ~~Whether there is a SingleStepTests 8080 set~~ : there isn't (step 2).
-4. The ROMs' terms ; whether the games are committed (plan, section 7). **Until then `rom-source/` and `resources/` are not committed, and the branch that needs them (`machine`) is not pushed.**
+4. ~~Whether the ROMs and games are committed~~ : they are (plan, section 7). The character ROM's origin, for `documents/roms.md`.
 5. What 88 and 352 dot text lines hold (taken as one pair more than shown, as 176 does).
 6. Start addresses of Acrobates, Bearing and Breakout (machine code).
 
