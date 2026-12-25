@@ -17,7 +17,7 @@ The owner asked for each system to be brought up to `common/reference.md`.
 
 ### Put off till later
 
-- **Should the ROMs, their source, the manuals and the games be taken out of the history ?** It would have to be pushed by force.
+- **The ROMs, their source, the manuals and the games** came out of the whole history on 25th December 2026. Nothing else is put off.
 - **May the ROMs' source be published ?** It is new names and comments, but assembles to the DAI's ROMs. It was taken out to be safe.
 
 ---

@@ -15,7 +15,3 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 - Timing (`development/plans.md`, step 11).
 - Try the mouse and gamepads as paddles by hand. Breakout, Acrobates, Bearing and Bombardier need them.
 - Try the games in many parts, from their start screens on (`source/scripts/games.py`).
-
-## For the owner
-
-- **The history has the ROMs, their source, the manuals and the games in it, and is on Codeberg.** Taking them out means rewriting it, and pushing by force.
