@@ -4,10 +4,6 @@ Outstanding work only. **When something is done, take it out of here**, and tick
 
 ## On the board
 
-**Only when the owner says that it can be used.**
-
-- Upload this version. The shared parts are now the X16's, and the display 1280 x 720, and it has only been compiled.
-- Measure it, with `control.py bench` and `cores`. Scrolling text was 13.5ms of a frame's 20ms before, and a 16 colour picture that all changes would have been too slow.
 - Listen to it again.
 
 ## Emulation
