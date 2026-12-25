@@ -183,7 +183,7 @@ Two ways of playing it :
 
 **No real mode** (dropped 16th December 2026, asked for) : the tape is fast mode only. There is no cassette signal in or out, no `.wav` deck, no `-realtape`, so programs with their own loaders, which read bit 7 of $FD00 themselves, do not load.
 
-**Where saving goes** : a record written by `SAVE` is added to the end of the tape in the deck if that is a composite (`.dtp`) or a directory (as `NAME.dai`, or `NAME-2.dai` if there is one) ; a single `.dai` in the deck is not changed, the record goes to `saves.dtp` in the storage instead. (A decision to confirm : section 7.)
+**Where saving goes** : a record written by `SAVE` is added to the end of the tape in the deck if that is a composite (`.dtp`) or a directory (as `NAME.dai`, or `NAME-2.dai` if there is one) ; a single `.dai` in the deck is not changed, the record goes to `saves.dtp` in the storage instead. (Confirmed : section 7.)
 
 #### 3.7 Tape images and the composite tape (dai_tapeimage.c)
 
@@ -292,11 +292,11 @@ Made (by the request, 16th December 2026) :
 3. **No code from outside `/aux/claude`.** References outside are read for behaviour only. So there is no licence question from code, unlike the QL's GPL question.
 4. **Built like the QL emulator** : its hardware layer, runtime, control, debugger, tools and documents copied and adapted (section 2).
 
-Proposed here, to confirm :
+Proposed here, and confirmed by the owner on 25th December 2026 :
 
 5. **Our own 8080 core**, generated from a table, as the QL's 68000 is.
 6. **Tape by traps on the byte-level ROM routines** (fast mode) only : real mode (the signal, `.wav`, own loaders) dropped (section 3.6).
-7. **The composite tape `.dtp`** : `.dai` records end to end, with an optional text header (section 3.7). The extension's name is open.
+7. **The composite tape `.dtp`** : `.dai` records end to end, with an optional text header (section 3.7).
 8. **Saving** : appended to the deck's composite or directory ; a lone `.dai` is not changed, the record goes to `saves.dtp` (section 3.6).
 9. **48K only** in the base machine.
 
@@ -304,7 +304,7 @@ Made later (16th December 2026) :
 
 10. **The ROMs and the games are committed** : `rom-source/` (the source and the three images, and the patched fixed ROM) and `resources/` (the research, the games and their `.dtp` tapes), by the request. The character ROM's origin is still to be written up (`documents/roms.md`).
 
-Still open :
+Also confirmed by the owner on 25th December 2026 :
 
 12. **The video's timing** (what a scan is, lines in a frame, memory contention) : from the schematics' timing sheets, in step 3 and step 11.
-13. **The keyboard mapping** : done as letters by position, everything else by character (step 4) ; to confirm.
+13. **The keyboard mapping** : done as letters by position, everything else by character (step 4).
