@@ -17,7 +17,7 @@
 #
 import glob,os,shutil,subprocess,sys,tempfile
 
-REPOSITORY = "esp32-systems/dai-computer"
+REPOSITORY = "esp32-systems/dai"
 NAME = "dai-board"
 
 def Esptool():

@@ -1,4 +1,4 @@
-# dai-computer
+# dai
 
 ### DAI Personal Computer emulation on the ESP32-P4-PC board
 
