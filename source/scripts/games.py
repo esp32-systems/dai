@@ -3,7 +3,7 @@
 # *******************************************************************************************
 #
 #       Name :      games.py
-#       Purpose :   Choose a game from resources/games and run it in the emulator's window.
+#       Purpose :   Choose a game from disks/games and run it in the emulator's window.
 #       Date :      16th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
@@ -12,21 +12,19 @@
 #
 #       python3 games.py [-originalfont] [-originalrom] [number|name ...]
 #
-#       With nothing else, lists the games (each composite tape, and each directory of
+#       With nothing else, lists the games in disks/games (each composite tape, and each directory of
 #       parts with no composite) and asks for a number. A number, or a name (or part of one), runs
-#       that one. The games are copied first into source/runtime/storage/games (the
-#       runtime's storage), so that a SAVE changes the copy, never resources/games ; then
-#       build/dai is run there with -run, which starts the game when BASIC is ready.
-#       Close the window to finish, and the list comes back.
+#       that one, with build/dai and disks/ as its storage. Close the window to finish, and the list
+#       comes back. The games are not in the repository (documents/development/sources.md).
 #
 # *******************************************************************************************
 # *******************************************************************************************
 
-import sys,os,shutil,subprocess,re
+import sys,os,subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-GAMES = os.path.join(ROOT,"resources","games")
-STORAGE = os.path.join(ROOT,"source","runtime","storage")
+STORAGE = os.path.join(ROOT,"disks")
+GAMES = os.path.join(STORAGE,"games")
 EMULATOR = os.path.join(ROOT,"build","dai")
 TAPES = (".dai",".bas",".bin",".tab")
 
@@ -43,21 +41,15 @@ def Games():                                                                    
             found.append((rel + "/ (parts)",os.path.join("games",rel)))
     return sorted(found,key = lambda g: g[0].lower())
 
-def Copy():                                                                         # The games, into the storage
-    target = os.path.join(STORAGE,"games")
-    shutil.copytree(GAMES,target,dirs_exist_ok = True,ignore = shutil.ignore_patterns("*.wav","*.zip","*.png"))
-
 def Run(game,options):
     print("Running {0} : close the window to finish".format(game[0]))
-    subprocess.run([EMULATOR] + options + ["-run",game[1]],cwd = STORAGE)
+    subprocess.run([EMULATOR,"-storage",STORAGE] + options + ["-load",game[1],"-run"])
 
 def main():
     options = [a for a in sys.argv[1:] if a.startswith("-")]
     chosen = [a for a in sys.argv[1:] if not a.startswith("-")]
     if not os.path.exists(EMULATOR):
-        sys.exit("No {0} : make -C source/apps/dai emulator".format(EMULATOR))
-    os.makedirs(STORAGE,exist_ok = True)
-    Copy()
+        sys.exit("No {0} : make -C source/dai emulator".format(EMULATOR))
     games = Games()
     def Find(text):
         if text.isdigit() and 1 <= int(text) <= len(games):

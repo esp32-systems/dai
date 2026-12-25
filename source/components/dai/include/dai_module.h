@@ -21,28 +21,57 @@
 #define DAI_CHARROM_SIZE    (0x1000)                                                // 256 characters of 16 rows
 
 #define DAI_CLOCK           (2000000)                                               // The 8080 at 2MHz
+#define DAI_FRAME_US        (312 * 64)                                              // How long a frame is
 #define DAI_FRAME_LINES     (312)                                                   // A PAL field, 64us lines
 #define DAI_LINE_CYCLES     (128)                                                   // (2MHz x 64us)
 
 //
 //      The machine (dai_machine.c)
 //
-bool DAIInitialise(const uint8_t *fixedRom,const uint8_t *const banks[4],const uint8_t *charRom);
+void DAIInitialise(void);                                                           // After DAISetROMs()
 void DAIReset(void);                                                                // As at power on : RAM cleared
-void DAIRunFrame(void);                                                             // A 50th of a second
+void DAIRunFrame(bool draw);                                                        // A 50th of a second ; false : it isn't drawn
 uint64_t DAICycles(void);                                                           // The CPU's, exactly (mid line too)
 uint8_t DAIRead(uint16_t address);                                                  // As the CPU sees it (I/O too)
+uint8_t DAIPeek(uint16_t address);                                                  // With nothing else happening
 void DAIWrite(uint16_t address,uint8_t data);
 uint8_t *DAIGetRAM(void);
 bool DAIIsReady(void);                                                              // Waiting for a line, nothing typed
 bool DAIIsWaitingForLine(void);
 bool DAIIsWaitingForKey(void);
-void DAIGetTimes(uint64_t *cpu,uint64_t *video,uint64_t *frame,uint64_t *frames);
+extern uint64_t daiTimeCPU,daiTimeVideo,daiTimeOther;                               // Microseconds spent, in all
 int DAIGetBank(void);                                                               // The ROM bank at $E000, 0-3
 void DAISetBank(int n);
-void DAISetFixedRom(const uint8_t *fixedRom);                                       // Another fixed ROM (then reset)
-void DAISetCharRom(const uint8_t *charRom);                                         // Another character ROM, at once
-const uint8_t *DAIGetCharRom(void);
+uint8_t *DAISetFixedRom(const uint8_t *rom);                                        // Copies it, and gives where it is
+void DAISetBankRoms(const uint8_t *const banks[4]);
+void DAIGetDebugInfo(int line,char *buffer);
+
+//
+//      The ROMs, and changes to them (dai_roms.c)
+//
+void DAISetROMs(const uint8_t *fixed,const uint8_t *const banks[4],const uint8_t *characters);
+void DAISetOwnRom(bool own);                                                        // The start screen as it was (then reset)
+void DAISetOwnFont(bool own);                                                       // The DAI's characters, not Carton's, at once
+bool DAIHasOwnRom(void);
+bool DAIHasOwnFont(void);
+const uint8_t *DAIGetCharRom(void);                                                 // The one in use
+
+//
+//      Running it at the right speed (dai_run.c)
+//
+#define DAI_MAX_SPEED       (16)
+bool DAIUpdate(void);                                                               // Call it all the time : true if it ran a frame
+void DAIStartClock(void);
+void DAISetSpeed(int times);                                                        // Times real speed, 0 for flat out
+int DAIGetSpeed(void);
+void DAIPause(bool on);
+bool DAIIsPaused(void);
+void DAIRunFrames(uint32_t frames);                                                 // Run some, then pause
+uint32_t DAIFramesLeft(void);
+uint32_t DAIGetFrameCount(void);
+uint32_t DAIGetFramesDrawn(void);
+void DAIDrawNextFrame(void);                                                        // Whatever else
+const char *DAIBuildCommit(void);
 
 //
 //      The devices at $F000-$FFFF (dai_io.c)
@@ -71,6 +100,7 @@ void DAIPaddleSetButtons(int bits);                                             
 //      The keyboard (dai_keyboard.c) : 8 rows of 7 columns.
 //
 void DAIKeyboardReset(void);
+void DAIKeyboardWait(void);                                                         // See no keys until they are all up
 uint8_t DAIKeyboardColumns(uint8_t rows);                                           // The columns pressed in the rows selected
 void DAIKeyboardUpdate(void);                                                       // From the PC's keyboard, each frame
 void DAIKeyboardSet(int row,int column,bool down);                                  // Press or release a key of the matrix
@@ -81,6 +111,7 @@ int DAIKeyboardFind(char c,bool *shift);                                        
 //
 bool DAITypeText(const uint8_t *text,int count);                                    // false if it can't be typed
 bool DAIIsTyping(void);
+int DAITypingLeft(void);                                                            // Characters still to be typed
 void DAITypeUpdate(void);                                                           // Each frame
 void DAITypeReset(void);
 
@@ -88,9 +119,14 @@ void DAITypeReset(void);
 //      The tape deck (dai_tape.c, dai_tapeimage.c)
 //
 typedef enum { DAI_TAPE_NONE,DAI_TAPE_RECORD,DAI_TAPE_COMPOSITE,DAI_TAPE_DIRECTORY } DAITAPEKIND;
+#ifdef RUNTIME
 #define DAI_TAPE_SAVES      "saves.dtp"                                             // Saves with no composite in the deck
+#else
+#define DAI_TAPE_SAVES      "/dai/saves.dtp"                                        // (The rest of the card is for other things.)
+#endif
 
 bool DAITapeInsert(const char *name);                                               // NULL or "" empties the deck
+bool DAITapeStart(const char *name,bool run);                                       // The same, then reset and load it, if it is to be run
 DAITAPEKIND DAITapeKind(void);
 const char *DAITapeName(void);
 int DAITapeCount(void);                                                             // Records on the tape
@@ -108,33 +144,8 @@ bool DAITapeTrap(uint16_t pc);                                                  
 //
 void DAIBootStart(bool runTape,const char *text);                                   // The tape's boot, then text (or NULL)
 bool DAIBootUpdate(void);                                                           // Each frame : true while starting
-bool DAIBootIsStarting(void);
-
-//
-//      dai.cfg (dai_config.c) : the menu's choices
-//
-typedef enum { DAI_SPEED_2MHZ,DAI_SPEED_4MHZ,DAI_SPEED_16MHZ,DAI_SPEED_UNLIMITED,DAI_SPEEDS } DAISPEED;
-int DAISpeedFrames(DAISPEED speed);                                                  // Frames run in each 50th of a second
-
-typedef struct {
-    bool found;                                                                     // dai.cfg was read
-    DAISPEED speed;
-    bool originalRom,originalFont;                                                  // The DAI's own (else patched, Carton)
-    char tape[160];                                                                 // What is in the deck ("" : nothing)
-    int position;                                                                   // and where
-} DAICONFIG;
-
-extern DAICONFIG daiConfig;
-bool DAIConfigLoad(void);
-bool DAIConfigSave(void);                                                           // With the deck as it is now
-int DAISpeedFromName(const char *name);                                             // -1 if not a speed
-const char *DAISpeedName(DAISPEED speed);
-
-//
-//      The tape menu (F12) and the tape popup (F8) (dai_tapemenu.c)
-//
-void DAITapeMenuSetRoms(const uint8_t *fixedOriginal,const uint8_t *fixedPatched,const uint8_t *charOriginal,const uint8_t *charCarton);
-bool DAITapeMenuUpdate(void);                                                       // true while open : the DAI stops
+bool DAIBootIsStarting(void);                                                       // It is run flat out
+void DAIBootStop(void);
 
 //
 //      The screen as text (dai_screen.c)

@@ -1,0 +1,16 @@
+  -load <tape>        put a tape in : a .dtp, .dai, .bas, .bin or .tab, or a directory of them
+  -run                and start it : its boot line, or LOAD and RUN
+  -type <text>        type it when BASIC is ready, after what -run types : \n is RETURN
+  -speed <n>          run at n times the speed (1-16) ; 0, or max, is flat out
+  -originalrom        the DAI's own start screen (not the dark blue one)
+  -originalfont       the DAI's own characters (not the Carton font)
+  -frames <n>         run for n frames, then close
+  -screenshot <file>  save the display, as a PPM file on the PC, when it closes
+  -dump <file>        save the memory when it closes : the 48K, the stack's 256 bytes, then the
+                      registers and the sound, as text
+
+Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
+
+Its ROMs go in roms/dai on the storage : see documents/roms.md.
+
+Example : dai -load games/arcade/dai-pacman/dai-pacman.dtp -run

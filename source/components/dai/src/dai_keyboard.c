@@ -71,6 +71,8 @@ static const uint8_t otherKeys[][2] = {
     { KEY_LEFTALT,KEY_REPT },{ KEY_RIGHTALT,KEY_REPT },
 };
 
+static bool waiting = false;                                                        // For all the keys to be let go
+
 static inline void _Press(uint8_t *m,int key) {
     m[key & 7] |= 1 << (key >> 3);
 }
@@ -79,6 +81,11 @@ void DAIKeyboardReset(void) {
     memset(matrix,0,sizeof(matrix));
     memset(typedMatrix,0,sizeof(typedMatrix));
 }
+
+/**
+ * @brief      See no keys until they are all up, so the DAI doesn't get one that closed the menu.
+ */
+void DAIKeyboardWait(void) { waiting = true; }
 
 void DAIKeyboardSet(int row,int column,bool down) {
     if (down) typedMatrix[row & 7] |= (1 << column); else typedMatrix[row & 7] &= ~(1 << column);
@@ -115,6 +122,10 @@ uint8_t DAIKeyboardColumns(uint8_t rows) {
  */
 void DAIKeyboardUpdate(void) {
     memset(matrix,0,sizeof(matrix));
+    if (waiting) {
+        for (int i = KEY_A;i < 256;i++) if (KBDIsUSBKeyDown(i)) return;
+        waiting = false;
+    }
     bool pcShift = KBDIsUSBKeyDown(KEY_LEFTSHIFT) || KBDIsUSBKeyDown(KEY_RIGHTSHIFT);
     bool daiShift = pcShift;                                                        // Unless a key needs otherwise
     for (int code = KEY_A;code <= KEY_SLASH;code++) {

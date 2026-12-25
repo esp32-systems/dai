@@ -15,7 +15,7 @@
 #       python3 maketape.py split <tape> <directory>
 #       python3 maketape.py set <tape> key=value ...
 #
-#       A composite tape (documents/plan.md, 3.7) is an optional header, "DTP" $1A, a
+#       A composite tape (documents/tapes.md) is an optional header, "DTP" $1A, a
 #       length (2 bytes, low first) and UTF-8 "key: value" lines, then records, each exactly
 #       the bytes of a .dai file. A .dai (.bas .bin .tab) file is itself a composite of one
 #       record with no header, so list and split read those too.

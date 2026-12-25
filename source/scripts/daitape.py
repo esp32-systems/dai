@@ -12,7 +12,7 @@
 name-1.dai, name-2.dai and so on. Only programs whose checksums are all right are written.
 Existing files are not replaced unless -f is given.
 
-See ../info/dai-files.md for the file, and ../info/hardware.md (Cassette) for the signal.
+See documents/development/dai-files.md for the file, and hardware.md beside it (Cassette) for the signal.
 """
 import sys, wave, array, os
 

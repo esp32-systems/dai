@@ -18,7 +18,7 @@
  * @brief      A byte of memory, as the CPU sees it, with no I/O side effects.
  */
 static uint8_t _Peek(uint16_t address) {
-    return CPUPeek(address);
+    return dbgPeek(address);
 }
 
 /**

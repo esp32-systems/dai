@@ -1,0 +1,9 @@
+# Validation
+
+Programs from outside that were tried, and what was seen.
+
+On 16th December 2026 the 8080 passed `8080PRE`, `TST8080`, `CPUTEST` and `8080EXM`. Pacman, Aliens, Breakout, Acrobates and Bearing started.
+
+On 25th December 2026, when the shared parts were replaced, 78 programs were run for 3,000 frames (a minute) before and after : 72 tapes, and BASIC with each start screen and font, graphics, `SOUND` and `SAVE`. **All the memory, the registers, the number of cycles run, what the sound chip was doing, the tape saved, and the picture were the same in every one.** The picture is now 720 lines and not 768, so each of the DAI's 288 lines was compared. The games were left at their first screens, so they weren't played.
+
+The Windows version, run under Wine with Phoenix, was the same as the Linux one.

@@ -30,8 +30,7 @@
 //
 //      With CPU_DEBUGGER defined, CPUExecute() goes through the debugger (debugger/
 //      cpu_debugger.h) : the run loop is CPUExecuteInstructions(), which stops before an
-//      instruction at a break address. CPU_PEEK8(address) reads memory for the debugger's
-//      display with no I/O side effects ; it defaults to CPU_READ8.
+//      instruction at a break address.
 //
 //      This defines CPUReset() and CPUExecute(), declared in cpu_module.h, which any file
 //      can call. The macros may call CPUSetINT() and CPUStopExecution(), and read the
@@ -65,9 +64,6 @@
 #endif
 #ifndef CPU_INTERRUPT_ACK
 #define CPU_INTERRUPT_ACK() (0xFF)
-#endif
-#ifndef CPU_PEEK8
-#define CPU_PEEK8(a)        CPU_READ8(a)
 #endif
 
 static int _cpuCycles;                                                              // Cycles run in this CPUExecute()
@@ -279,12 +275,5 @@ int CPUExecute(int cycles) {
  */
 int CPUExecute(int cycles) {
     return DBGExecute(cycles);
-}
-
-/**
- * @brief      Read memory for the debugger's display, with no I/O side effects.
- */
-uint8_t CPUPeek(uint16_t address) {
-    return CPU_PEEK8(address);
 }
 #endif

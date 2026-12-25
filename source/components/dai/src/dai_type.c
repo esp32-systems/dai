@@ -74,6 +74,8 @@ bool DAIIsTyping(void) {
     return typeCount > 0 || pressedKey >= 0;
 }
 
+int DAITypingLeft(void) { return typeCount + (pressedKey >= 0 ? 1 : 0); }
+
 void DAITypeReset(void) {
     typeStart = typeCount = frames = 0;
     pressedKey = -1;

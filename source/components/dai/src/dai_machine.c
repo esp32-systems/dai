@@ -30,7 +30,7 @@
 #include "dai_symbols.h"
 
 static uint8_t ram[DAI_RAM_SIZE];
-static uint8_t fixedRom[DAI_ROM_FIXED_SIZE];
+static uint8_t fixedRom[DAI_ROM_FIXED_SIZE];                                        // (It can have changes : dai_roms.c)
 static uint8_t bankRoms[DAI_ROM_BANKS_SIZE];
 static const uint8_t *bankRom = bankRoms;                                           // The bank at $E000
 static int bank = 0;
@@ -82,7 +82,6 @@ static inline uint8_t _Fetch(uint16_t a) {
 #define CPU_READ8(a)        _Read(a)
 #define CPU_FETCH8(a)       _Fetch(a)
 #define CPU_WRITE8(a,d)     _Write(a,d)
-#define CPU_PEEK8(a)        (((a) < 0xF000 || ((a) >> 8) == 0xF8) ? _Read(a) : 0xFF)   // Memory, and the stack RAM : not I/O
 #define CPU_INTERRUPT_ACK() TICCAcknowledge()
 #include "cpu_execute.h"
 
@@ -94,37 +93,20 @@ uint64_t DAICycles(void) {
     return cpu8080.totalCycles + _cpuCycles;
 }
 
-#ifdef CPU_DEBUGGER
 /**
  * @brief      The debugger's line about the machine : the ROM bank, and the reset mapping.
  */
-static const char *_DebuggerInfo(void) {
-    static char text[24];
-    snprintf(text,sizeof(text),"Bank %d%s",DAIGetBank(),resetMapping ? " Reset" : "");
-    return text;
+void DAIGetDebugInfo(int line,char *buffer) {
+    if (line == 0) sprintf(buffer,"Bank %d%s",DAIGetBank(),resetMapping ? " Reset" : "");
 }
-#endif
 
 /**
- * @brief      Set up the machine.
- *
- * @param      fixedRom   The fixed ROM, 8K (rom-source/fixed.bin)
- * @param      banks      Banks 0 to 3, 4K each (bank0.bin to bank3.bin)
- * @param      charRom    The character ROM, 4K (documents/character.bin)
- *
- * @return     true
+ * @brief      Set up the machine, and start it. DAISetROMs() must have been called.
  */
-bool DAIInitialise(const uint8_t *fixed,const uint8_t *const banks[4],const uint8_t *charRom) {
-    memcpy(fixedRom,fixed,DAI_ROM_FIXED_SIZE);
-    for (int i = 0;i < 4;i++) memcpy(bankRoms + i * DAI_ROM_BANK_SIZE,banks[i],DAI_ROM_BANK_SIZE);
-    DAIVideoInitialise(ram,charRom);
+void DAIInitialise(void) {
+    DAIVideoInitialise(ram,DAIGetCharRom());
     DAISoundInitialise();
     DAIReset();
-    #ifdef CPU_DEBUGGER
-    DBGSetInfo(_DebuggerInfo);
-    DBGSetReset(DAIReset);
-    #endif
-    return true;
 }
 
 /**
@@ -136,6 +118,7 @@ void DAIReset(void) {
     DAIResetIO();
     DAIKeyboardReset();
     DAITypeReset();
+    DAIBootStop();
     DAISetBank(0);
     resetMapping = true;
     overshoot = 0;
@@ -152,21 +135,17 @@ void DAISetBank(int n) {
 }
 
 /**
- * @brief      Another fixed ROM ($C000-$DFFF) : the DAI should be reset after.
+ * @brief      Copy the fixed ROM ($C000-$DFFF) in.
+ *
+ * @return     Where it is, so it can be changed.
  */
-void DAISetFixedRom(const uint8_t *fixed) {
-    memcpy(fixedRom,fixed,DAI_ROM_FIXED_SIZE);
+uint8_t *DAISetFixedRom(const uint8_t *rom) {
+    memcpy(fixedRom,rom,DAI_ROM_FIXED_SIZE);
+    return fixedRom;
 }
 
-/**
- * @brief      Another character ROM : the screen is drawn again with it.
- */
-void DAISetCharRom(const uint8_t *chars) {
-    DAIVideoSetCharRom(chars);
-}
-
-const uint8_t *DAIGetCharRom(void) {
-    return DAIVideoGetCharRom();
+void DAISetBankRoms(const uint8_t *const banks[4]) {
+    for (int i = 0;i < 4;i++) memcpy(bankRoms + i * DAI_ROM_BANK_SIZE,banks[i],DAI_ROM_BANK_SIZE);
 }
 
 int DAIGetBank(void) {
@@ -175,6 +154,13 @@ int DAIGetBank(void) {
 
 uint8_t *DAIGetRAM(void) {
     return ram;
+}
+
+/**
+ * @brief      Read memory for the debugger : nothing else happens. I/O, but the stack's RAM, is $FF.
+ */
+uint8_t DAIPeek(uint16_t address) {
+    return (address < 0xF000 || (address >> 8) == 0xF8) ? DAIRead(address) : 0xFF;
 }
 
 uint8_t DAIRead(uint16_t address) {
@@ -188,41 +174,36 @@ void DAIWrite(uint16_t address,uint8_t data) {
     _Write(address,data);
 }
 
+uint64_t daiTimeCPU = 0,daiTimeVideo = 0,daiTimeOther = 0;
+
 /**
  * @brief      Run a frame : 312 lines, each 128 cycles and a count of the timers.
+ *
+ * @param[in]  draw  false : the picture isn't drawn (the machine is the same)
  */
-static uint64_t cpuTime,videoTime,frameTime,timedFrames;                          // For DAIGetTimes
-
-void DAIRunFrame(void) {
-    uint64_t start = COMClockMicroseconds(),t0,t1;
+void DAIRunFrame(bool draw) {
+    const uint64_t start = COMClockMicroseconds();
+    uint64_t cpu = 0,video = 0,before,after;
     DAIKeyboardUpdate();
     DAIPaddleUpdate();
     DAITypeUpdate();
-    DAIVideoStartFrame();
+    DAIVideoStartFrame(draw);
     for (int line = 0;line < DAI_FRAME_LINES;line++) {
         TICCSetIN7(DAIVideoBlanking(line));                                         // IN7 : the page blanking signal
-        int cycles = DAI_LINE_CYCLES - overshoot;
-        t0 = COMClockMicroseconds();
+        const int cycles = DAI_LINE_CYCLES - overshoot;
+        before = COMClockMicroseconds();
         overshoot = (cycles > 0) ? CPUExecute(cycles) - cycles : -cycles;
         TICCTick();
-        t1 = COMClockMicroseconds();
+        after = COMClockMicroseconds();
         DAIVideoLine(line);
-        cpuTime += t1 - t0;videoTime += COMClockMicroseconds() - t1;
+        cpu += after - before;video += COMClockMicroseconds() - after;
     }
     DAIVideoEndFrame();
-    frameTime += COMClockMicroseconds() - start;timedFrames++;
+    daiTimeCPU += cpu;daiTimeVideo += video;
+    daiTimeOther += COMClockMicroseconds() - start - cpu - video;
     framesSinceInput = inputSeen ? 0 : framesSinceInput + 1;
     framesSinceWait = waitSeen ? 0 : framesSinceWait + 1;
     inputSeen = waitSeen = false;
-}
-
-/**
- * @brief      Where the time has gone since the last call, in microseconds : the CPU (and
- *             the TICC), the video's lines, and the whole of DAIRunFrame, and the frames run.
- */
-void DAIGetTimes(uint64_t *cpu,uint64_t *video,uint64_t *frame,uint64_t *frames) {
-    *cpu = cpuTime;*video = videoTime;*frame = frameTime;*frames = timedFrames;
-    cpuTime = videoTime = frameTime = timedFrames = 0;
 }
 
 /**

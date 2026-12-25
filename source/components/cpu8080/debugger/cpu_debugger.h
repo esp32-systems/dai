@@ -9,14 +9,11 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      From the QL emulator's 68000 debugger. Compiled when CPU_DEBUGGER is defined
-//      (CPU_DEBUGGER = 1 in an application's Makefile). cpu_execute.h then calls its run
-//      loop CPUExecuteInstructions(), which stops before an instruction at a break address
+//      Compiled when CPU_DEBUGGER is defined. cpu_execute.h then calls its run loop
+//      CPUExecuteInstructions(), which stops before an instruction at a break address
 //      (cpu8080.breakAddress[]), and defines CPUExecute() to call DBGExecute(). Nothing is
-//      written into memory.
-//
-//      It is always on : F10 stops the program and shows the debugger. The runtime's -debug
-//      option starts it stopped. See documents/library/cpu8080.md
+//      written into memory. Scroll Lock stops the program and shows the debugger ; the runtime's -debug
+//      option starts it stopped. See documents/components/cpu8080.md
 //
 //      The screen is drawn in the middle of the display's frame buffer, over what is there,
 //      which is put back when it goes. While it shows, the application should not draw
@@ -28,17 +25,18 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+typedef void (*DBGINFOFUNCTION)(int line,char *buffer);                             // A line of the machine's own (0)
+
 void DBGStartStopped(void);                                                         // Start in the debugger (-debug)
 int DBGExecute(int cycles);                                                         // CPUExecute(), under the debugger
+bool DBGIsStopped(void);
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.
 int DBGDisassemble(uint16_t address,char *buffer);                                  // One instruction, returns its length.
 int32_t DBGStepOverAddress(uint16_t address);                                       // After a call or rst there, else -1.
-void DBGSetInfo(const char *(*info)(void));                                         // A line of the machine's, under the registers
-void DBGSetReset(void (*reset)(void));                                              // The machine's reset, for F1 (else CPUReset)
+void DBGSetMachine(uint8_t (*peek)(uint16_t address),DBGINFOFUNCTION info,void (*reset)(void));
 void DBGSetIdle(void (*idle)(void));                                                // Called while stopped (the control link)
 
 //
 //      Defined in cpu_execute.h, with the application's memory macros.
 //
 int CPUExecuteInstructions(int cycles);                                             // The emulator's run loop.
-uint8_t CPUPeek(uint16_t address);                                                  // Read memory, no I/O side effects (CPU_PEEK8).

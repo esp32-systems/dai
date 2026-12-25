@@ -40,9 +40,9 @@
 //      from line 24 are shown. The ROM's text screen is 292 lines : a header of 28 (its
 //      first 4 not shown) and 24 lines of 11.
 //
-//      On the display : 528 dots across, of which the middle 512 are shown, each 2 pixels
-//      (a dot at 352 is 3, at 176 6, at 88 12) ; the 288 lines 3, 3, 2, 3, 3, 2 ... rows,
-//      768 in all. See documents/library/daivideo.md
+//      On the display : all 528 dots across, each 2 pixels (a dot at 352 is 3, at 176 6, at 88
+//      12), with 112 pixels of black each side ; the 288 lines 3, 2, 3, 2 ... rows, 720 in all.
+//      See documents/components/daivideo.md
 //
 //      A line is drawn only if what it is made from (its mode, colour byte, the registers,
 //      the character row, its data) differs from the last frame's : the frame buffer keeps
@@ -60,8 +60,8 @@
 #define FIRST_SHOWN     (24)                                                        // and the first shown
 #define LINES_SHOWN     (288)
 #define UNITS           (528)                                                       // Dots across, at the finest
-#define ROW_PIXELS      (UNITS * 2)                                                 // 2 pixels each, before cropping
-#define CROP_PIXELS     ((ROW_PIXELS - DSP_WIDTH) / 2)
+#define ROW_PIXELS      (UNITS * 2)                                                 // 2 pixels each
+#define LEFT            ((DSP_WIDTH - ROW_PIXELS) / 2)                              // The black each side
 
 static const uint8_t *ram;
 static const uint8_t *charRom;
@@ -71,13 +71,13 @@ static int linesLeft;                                                           
 static int lineRow;                                                                 // Its row being shown
 static uint8_t lineMode,lineColour;
 static uint16_t lineData;                                                           // Its first pair of data
-static uint8_t row[ROW_PIXELS * 3];
 static int outY[LINES_SHOWN],outRows[LINES_SHOWN];
 
 #define MAX_PAIRS       (67)                                                        // A line's data, at most
 #define KEY_SIZE        (7 + MAX_PAIRS * 2)
 static uint8_t drawnFrom[LINES_SHOWN][KEY_SIZE];                                    // What each line was drawn from
 static bool redrawAll;
+static bool drawing;                                                                // This frame is to be drawn
 
 //
 //      The colours, as the display wants them (blue, green, red), chosen from their names
@@ -111,8 +111,8 @@ void DAIVideoInitialise(const uint8_t *ramMemory,const uint8_t *chars) {
         bgr[c][0] = rgb[c] & 0xFF;bgr[c][1] = (rgb[c] >> 8) & 0xFF;bgr[c][2] = rgb[c] >> 16;
     }
     int y = 0;
-    for (int v = 0;v < LINES_SHOWN;v++) {                                           // 3, 3, 2 rows : 768 in all
-        outY[v] = y;outRows[v] = (v % 3 == 2) ? 2 : 3;
+    for (int v = 0;v < LINES_SHOWN;v++) {                                           // 3, 2 rows : 720 in all
+        outY[v] = y;outRows[v] = (v & 1) ? 2 : 3;
         y += outRows[v];
     }
     memset(registers,0,sizeof(registers));
@@ -129,10 +129,6 @@ void DAIVideoRedraw(void) {
 void DAIVideoSetCharRom(const uint8_t *chars) {
     charRom = chars;
     redrawAll = true;
-}
-
-const uint8_t *DAIVideoGetCharRom(void) {
-    return charRom;
 }
 
 /**
@@ -153,8 +149,11 @@ static bool _Changed(int v) {
 
 /**
  * @brief      A new frame : the list from the top again.
+ *
+ * @param[in]  draw  false : only go through it, drawing nothing
  */
-void DAIVideoStartFrame(void) {
+void DAIVideoStartFrame(bool draw) {
+    drawing = draw;
     address = SCREEN_TOP;
     linesLeft = 0;
 }
@@ -195,15 +194,16 @@ static inline uint8_t *_Dot(uint8_t *out,int colour,int pixels) {
 }
 
 /**
- * @brief      Draw a row of the current line into row[].
+ * @brief      Draw a row of the current line.
+ *
+ * @param      out  Where its pixels go
  */
-static void _DrawRow(void) {
+static void _DrawRow(uint8_t *out) {
     int width = (lineMode >> 4) & 3;
     int pairs = dotsAcross[width] / 8;                                              // Shown across the picture
     int pixels = (UNITS * 2) / dotsAcross[width];                                   // Each dot
     bool unit = (lineColour & 0x40) == 0;
     int type = lineMode >> 6;
-    uint8_t *out = row;
     int background = -1;
     for (int p = 0;p < pairs;p++) {
         uint16_t a = unit ? lineData : lineData - p * 2;
@@ -252,13 +252,12 @@ static void _DrawRow(void) {
 void DAIVideoLine(int line) {
     if (line < LIST_START) return;
     if (linesLeft == 0) _NextLine();
-    if (line >= FIRST_SHOWN && line < FIRST_SHOWN + LINES_SHOWN) {
+    if (drawing && line >= FIRST_SHOWN && line < FIRST_SHOWN + LINES_SHOWN) {
         int v = line - FIRST_SHOWN;
         if (_Changed(v)) {
-            _DrawRow();
             uint8_t *buffer = DSPRowBuffer();
-            memcpy(buffer,row + CROP_PIXELS * 3,DSP_STRIDE);
-            DSPRowOutput(buffer,0,DSP_STRIDE,outY[v],outRows[v]);
+            _DrawRow(buffer + LEFT * DSP_BYTES_PER_PIXEL);
+            DSPRowOutput(buffer,LEFT * DSP_BYTES_PER_PIXEL,ROW_PIXELS * DSP_BYTES_PER_PIXEL,outY[v],outRows[v]);
         }
     }
     linesLeft--;
@@ -266,5 +265,5 @@ void DAIVideoLine(int line) {
 }
 
 void DAIVideoEndFrame(void) {
-    redrawAll = false;
+    if (drawing) redrawAll = false;
 }

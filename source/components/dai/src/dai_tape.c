@@ -38,6 +38,7 @@
 #include "dai_tape_local.h"
 #include "cpu_module.h"
 #include "common_module.h"
+#include "storage_module.h"
 #include "dai_symbols.h"
 
 static TAPE tape;
@@ -62,6 +63,17 @@ bool DAITapeInsert(const char *name) {
     if (name == NULL || *name == '\0') { TAPEmpty(&tape);return true; }
     if (!TAPLoad(&tape,name)) { TAPEmpty(&tape);return false; }
     LOG("Tape %s : %d records",name,tape.count);
+    return true;
+}
+
+/**
+ * @brief      Put a tape in the deck, and if it is to be run, reset the DAI and start it.
+ *
+ * @return     false if it could not be read.
+ */
+bool DAITapeStart(const char *name,bool run) {
+    if (!DAITapeInsert(name)) return false;
+    if (run) { DAIReset();DAIBootStart(true,NULL); }
     return true;
 }
 
@@ -177,6 +189,9 @@ static void _EndWrite(void) {
         LOG("Tape : %u bytes written, not a record",(unsigned)writeSize);         // own writing.)
         return;
     }
+    #ifndef RUNTIME
+    FSCreateDirectory("/dai");                                                      // (There may be one.)
+    #endif
     if (tape.kind == DAI_TAPE_NONE) {                                               // Nothing in the deck :
         if (!TAPLoad(&tape,DAI_TAPE_SAVES)) {                                       // saves.dtp, made if need be.
             TAPEmpty(&tape);

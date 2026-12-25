@@ -3,7 +3,7 @@
 # *******************************************************************************************
 #
 #       Name :      gamereadmes.py
-#       Purpose :   A readme.md for each game in resources/games : how to run its tapes.
+#       Purpose :   A readme.md for each game in disks/games : how to run its tapes.
 #       Date :      16th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
@@ -12,7 +12,7 @@
 #
 #       python3 gamereadmes.py
 #
-#       Writes readme.md in each directory of resources/games/<kind>/ that has .dtp tapes,
+#       Writes readme.md in each directory of disks/games/<kind>/ that has .dtp tapes,
 #       from their headers : the title, author, note, how to run each (games.py, -run, and
 #       by hand, its boot line explained), what it needs, and its parts. Run it again after a
 #       tape's header changes : the readmes are made, not edited.
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0,HERE)
 import maketape
 
-GAMES = os.path.join(ROOT,"resources","games")
+GAMES = os.path.join(ROOT,"disks","games")
 SAYS = {                                                                            # What a boot line's commands do
     "LOAD:RUN" : "`LOAD:RUN` reads the next BASIC program from the tape and runs it (on one line, as the games' notes give it : Pacman checks the cursor is where LOAD left it)",
     "LOAD" : "`LOAD` reads the next BASIC program from the tape",
@@ -51,11 +51,11 @@ def Tape(path,rel):
     out = []
     boot = [l for l in h.get("boot","").split("\\n") if l != ""]
     out.append("To run it in a window : `python3 source/scripts/games.py \"{0}\"`, from the repository.".format(rel[:-4]))
-    out.append("Or, with the emulator run in the runtime's storage : `dai -run \"games/{0}\"`.".format(rel))
+    out.append("Or, with the emulator run from the repository : `build/dai -storage disks -load \"games/{0}\" -run`.".format(rel))
     out.append("")
     if boot:
         out.append("Both type for you, once the DAI is ready, what starts it. By hand : put the tape in the deck "
-                   "(`-load`, or F8), press SPACE at the start screen, then type, each followed by RETURN :")
+                   "(`-load`, or the menu), press SPACE at the start screen, then type, each followed by RETURN :")
         out.append("")
         for l in boot:
             out.append("- " + Says(l))
@@ -63,7 +63,7 @@ def Tape(path,rel):
         out.append("It has no boot line : what starts it is not known.")
     extra = []
     if "paddle" in h.get("needs","").lower():
-        extra.append("It needs a paddle, which the emulator doesn't have yet (step 10) : it starts, but can't be played.")
+        extra.append("It needs a paddle : the mouse, or a gamepad.")
     if extra:
         out.append("")
         out += extra

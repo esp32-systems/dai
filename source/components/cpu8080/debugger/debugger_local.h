@@ -21,7 +21,8 @@ typedef struct _DebuggerState {
 } DEBUGGERSTATE;
 
 extern DEBUGGERSTATE dbg;
-extern const char *(*dbgInfo)(void);                                                // The machine's line, or NULL
+extern uint8_t (*dbgPeek)(uint16_t address);                                        // Read memory, no side effects
+extern DBGINFOFUNCTION dbgInfo;                                                     // The machine's line, or NULL
 
 //
 //      The screen : a grid of characters, drawn by screen.c, shown by platform.c.

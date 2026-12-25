@@ -10,11 +10,6 @@
 #
 build/
 #
-#       Except the ROM source's : the ROM images in pieces, and their symbols, which the
-#       emulator's tape traps and "ready" are found from (plan, section 4).
-#
-!rom-source/build/
-#
 #       PlatformIO and ESP-IDF : PlatformIO's working directory, the sdkconfig ESP-IDF
 #       writes from sdkconfig.defaults (sdkconfig.p4 in environment/board), and the
 #       component manager's downloads and lock file. sdkconfig.defaults is the source.
@@ -48,9 +43,12 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
-
-# The games as .wav recordings (16MB) : kept locally, not committed.
-resources/games/wav.zip
-
-# The runtime's storage (the SD card) : make run, and scripts/games.py copies the games there.
+#
+#       The PC version's SD card, with the games, and where it was before.
+#
+disks/
 source/runtime/storage/
+#
+#       The ROMs, their source, and the manuals are not free to publish (documents/roms.md, sources.md).
+#
+documents/reference/

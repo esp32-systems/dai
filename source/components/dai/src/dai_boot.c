@@ -46,6 +46,8 @@ void DAIBootStart(bool runTape,const char *extra) {
     state = START_KEY;
 }
 
+void DAIBootStop(void) { state = IDLE; }
+
 bool DAIBootIsStarting(void) {
     return state != IDLE;
 }
