@@ -368,4 +368,29 @@ Compared with Bruno Vivien's pages at `https://filedn.eu/l8fxcG16N8iQwXfMASdK9c4
 | Stereo, paddles, start up | Schematic sheets 1, 5, 7, 8 | Open questions now answered |
 | DCE bus pins | Schematic sheet 1 | Differs, see Connectors |
 
-Not compared: the video timing sheets, the other PROMs, and the service manual, which is a scan without text.
+Not compared: the service manual, which is a scan without text.
+
+## The video and the 8080 share the RAM
+
+The yellow spot PROM (IC99, 74S288, sheet 2) shares it out. Its inputs are the phase, a count of 0 to 7 from IC85
+(sheet 4), and whether the 8080 wants the RAM. In each group of eight phases, 4 to 6 are the same whether it wants it or not,
+and are the video's. The 8080's go from 7 round to 3. So the 8080 gets a turn in every group, and waits a cycle or two
+for it. The ROMs, the I/O and the stack's own RAM aren't shared, and don't wait.
+
+How long it waits, on average, was worked out from *Personal Computer World*'s review of a DAI with BASIC V1.0 (its benchmarks,
+timed by hand). V1.0 and V1.1 take the same time in the emulator, to a hundredth of a second :
+
+| | Magazine | No waits | 2 cycles for each byte of RAM |
+|---|---|---|---|
+| Benchmark 1, integers | 0.68 s | 0.45 | 0.48 |
+| Benchmark 1 | 0.93 | 0.63 | 0.66 |
+| Benchmark 2 | 4.78 | 4.28 | 4.55 |
+| Benchmark 8, without the maths chip | "eight times" 2.14, 17.1 | 15.8 | |
+
+Whatever the length, the magazine's are about a quarter of a second longer, which is the hand on the stopwatch. Without that,
+benchmark 2 is right with 2 cycles. This is an estimate, not a measurement : the magazine's DAI had a maths chip, which
+does some of benchmark 2's sums. BASIC uses RAM once in 36 cycles, so it runs 5% or 6% slower. A program in RAM waits for each of its own bytes, so
+it can be a third slower.
+
+A real tape agrees that the ROM doesn't wait : in the recording described in Vivien's *Restauration Columbo* its bits are 58 to 73 samples long at 44.1kHz, 67 on average,
+and counting the ROM's cycles at 2MHz gives 67.4.

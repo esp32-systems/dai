@@ -24,6 +24,7 @@
 #define DAI_FRAME_US        (312 * 64)                                              // How long a frame is
 #define DAI_FRAME_LINES     (312)                                                   // A PAL field, 64us lines
 #define DAI_LINE_CYCLES     (128)                                                   // (2MHz x 64us)
+#define DAI_RAM_WAIT_CYCLES (2)                                                     // The 8080 waits so long for RAM, as the video shares it
 
 //
 //      The machine (dai_machine.c)

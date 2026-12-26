@@ -143,7 +143,7 @@ The hardware is in `resources/hardware.md` (Display). In short :
 - The 16 colours from their names in the manual (`resources/hardware.md`, Colours) ; the RGB values chosen here and listed in `documents/library/daivideo.md`.
 - **Output** : the widest line is 528 dots, the ROM's text keeps 3 blank characters each side, so the middle 512 dots are shown, doubled across to 1024 ; the picture's lines are scaled down to 768. What one "scan" of the mode byte is on the television (a line of one field, or of the interlaced frame), how many the frame has, and where the picture starts, are to be found first (the schematics' video timing sheets, not yet compared, and the ROM's mode tables) and noted in `daivideo.md`. If the picture is 256 field lines, it is 3 high, as the QL is.
 - Drawn a line at a time at the end of each scanline's CPU time, so a program changing the line list or a colour mid-frame is seen where it would be. Only redraw what changed, as the QL does, once it works.
-- Does the video logic take memory cycles from the 8080 ? Not known : found out (schematics) in the timing step.
+- Does the video logic take memory cycles from the 8080 ? Yes : it waits 2 cycles, on average, for each byte of RAM (`hardware.md`).
 
 #### 3.4 The TICC (ticc) and the discrete I/O
 

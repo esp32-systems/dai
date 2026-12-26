@@ -16,7 +16,7 @@ What isn't emulated, or isn't exactly.
 
 ## The machine
 
-- **The timing hasn't been checked** against a real DAI. If the video slows its 8080, that isn't done.
+- **The 8080's waits for the video are an average**, 2 cycles for each byte of RAM, not the exact wait each time. The figure comes from a magazine's benchmarks of 1981 (`development/hardware.md`), as there was no real DAI to time.
 - **The colours** were chosen from their names in the manual.
 - **Text of 88 and 352 dots** : how long its lines are is a guess. The ROM doesn't use them.
 - **Reading a paddle stops oscillator 0's sound**, as on a DAI.

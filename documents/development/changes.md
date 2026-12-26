@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 26th December 2026 : version 1.2
+
+- **The 8080 waits for the video when it uses RAM**, as the two share it : 2 cycles for each byte, on average. BASIC is 5% or 6% slower than it was, as a magazine's benchmarks of 1981 show a real one is, and programs in RAM up to a third. `hardware.md` has how it was worked out.
+- **Text at 352 dots across is right.** Its lines have 44 pairs of bytes, not 45. Phoenix's page of keys was nonsense, and Super Mystery House, Driver, Centipedes and Left Right had stray lines.
+- **The RAM isn't all 0 at power on**, but in stripes of 0 and $FF, about as the real chips are. Dairunner, Asteroids and Bearing use RAM that nothing has written to, and stopped.
+- All of the 72 tapes start. Four were being started the wrong way (Apple, Mensch aergere dich nicht, Mastermind 2 and Transat45), and Traqueur's parts were in the wrong order : that is in the tapes, which aren't in the repository.
+
 ## 26th December 2026 : version 1.1
 
 - **The board's green LED flashes while something loads.**

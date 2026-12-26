@@ -79,9 +79,22 @@ static inline uint8_t _Fetch(uint16_t a) {
     return _Read(a);
 }
 
-#define CPU_READ8(a)        _Read(a)
-#define CPU_FETCH8(a)       _Fetch(a)
-#define CPU_WRITE8(a,d)     _Write(a,d)
+//
+//      The video shares the RAM (not the ROMs, the I/O or the stack's own RAM) : it reads in
+//      one part of each group of eight clocks and the 8080 in the other, so the 8080 waits
+//      for its turn. Two cycles is the average, measured : development/hardware.md.
+//
+#define RAM_WAIT(a)         (((a) < 0xC000) ? DAI_RAM_WAIT_CYCLES : 0)
+
+static int _cpuCycles;                                                              // (cpu_execute.h's)
+
+static inline uint8_t _CPURead(uint16_t a) { _cpuCycles += RAM_WAIT(a);return _Read(a); }
+static inline uint8_t _CPUFetch(uint16_t a) { _cpuCycles += RAM_WAIT(a);return _Fetch(a); }
+static inline void _CPUWrite(uint16_t a,uint8_t d) { _cpuCycles += RAM_WAIT(a);_Write(a,d); }
+
+#define CPU_READ8(a)        _CPURead(a)
+#define CPU_FETCH8(a)       _CPUFetch(a)
+#define CPU_WRITE8(a,d)     _CPUWrite(a,d)
 #define CPU_INTERRUPT_ACK() TICCAcknowledge()
 #include "cpu_execute.h"
 
@@ -110,10 +123,12 @@ void DAIInitialise(void) {
 }
 
 /**
- * @brief      Reset, as at power on : RAM cleared.
+ * @brief      Reset, as at power on. The RAM comes up in stripes of 64 bytes of 0 and 64 of
+ *             $FF, about as its 4116s do : some games use RAM that nothing has written to.
+ *             All 0 stops Dairunner, Asteroids and Bearing, and all $FF stops Phoenix.
  */
 void DAIReset(void) {
-    memset(ram,0,sizeof(ram));
+    for (unsigned a = 0;a < sizeof(ram);a++) ram[a] = (a & 0x40) ? 0xFF : 0;
     TICCReset();
     DAIResetIO();
     DAIKeyboardReset();

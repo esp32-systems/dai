@@ -33,8 +33,8 @@
 //          16 colour text      the character's bits choose the low byte's colours
 //
 //      A line of graphics has dots / 8 pairs ; a line of text the same at 528 dots (66, the
-//      ROM's lines of 134 bytes), but one more at 176 (23 : the ROM's banner relies on it).
-//      What text has at 88 and 352 dots isn't known : taken as one more, as at 176.
+//      ROM's lines of 134 bytes) and 352 (44 : Phoenix's page of keys), but one more at 176
+//      (23 : the ROM's banner relies on it). What it has at 88 isn't known : taken as one more.
 //
 //      The field is 312 lines : 20 of blanking (IN7 high), then the list, of which the 288
 //      from line 24 are shown. The ROM's text screen is 292 lines : a header of 28 (its
@@ -177,7 +177,7 @@ static void _NextLine(void) {
     if (lineColour & 0x40) {
         int width = (lineMode >> 4) & 3;
         pairs = dotsAcross[width] / 8;
-        if ((lineMode & 0x40) && width != 3) pairs++;                               // Text, but at 528 dots
+        if ((lineMode & 0x40) && width < 2) pairs++;                                // Text, at 88 and 176 dots
     }
     address = address - 2 - pairs * 2;
     linesLeft = (lineMode & 0x0F) + 1;
