@@ -72,8 +72,7 @@ Print Screen opens it over the display, and the DAI stops until it is closed. Up
 | Item | |
 | --- | --- |
 | Reset | It clears the memory |
-| Reset and run the tape | From its start |
-| Load and run a tape | Choose one. The DAI is reset, and the tape is started |
+| Load and run the tape | The one that is in, from its start, or if there is none it asks for one. The DAI is reset first |
 | Tape | Only put one in, or take it out |
 | Position | Where it is wound to. Left and Right wind it, and Return lists what is on it |
 | Start screen | Dark blue, or the DAI's own. It is reset |

@@ -100,8 +100,9 @@ static void _Say(const char *format,...) {
 
 static void _Reset(void) { MENClose();DAIReset(); }
 
-static void _ResetAndRun(void) {
-    if (DAITapeKind() == DAI_TAPE_NONE) { _Say("There is no tape in");return; }
+static void _Browse(int k);
+static void _ResetAndRun(void) {                                                    // The tape that is in, or if there is none choose it
+    if (DAITapeKind() == DAI_TAPE_NONE) { _Browse(0);return; }
     MENClose();
     DAITapeSetPosition(0);DAIReset();DAIBootStart(true,NULL);
 }
@@ -177,17 +178,15 @@ static int kind = 0;                                                            
 static int specials = 0;                                                            // How many of the list aren't files
 
 static void _Browse(int k);
-static void _BrowseLoad(void) { _Browse(0); }
 static void _BrowseTape(void) { _Browse(1); }
 static void _BrowseRecords(void);
 static void _TapeName(char *buffer,int size) { snprintf(buffer,size,"%s",_Leaf(DAITapeKind() == DAI_TAPE_NONE ? NULL : DAITapeName())); }
 
 static const ITEM items[] = {
     { "Reset",NULL,NULL,_Reset },
-    { "Reset and run the tape",NULL,NULL,_ResetAndRun },
     { NULL,NULL,NULL,NULL },
-    { "Load and run a tape",NULL,NULL,_BrowseLoad },
     { "Tape",_TapeName,NULL,_BrowseTape },
+    { "Load and run the tape",NULL,NULL,_ResetAndRun },
     { "Position",_Position,_ChangePosition,_BrowseRecords },
     { NULL,NULL,NULL,NULL },
     { "Start screen",_Screen,_ChangeScreen,NULL },
