@@ -17,6 +17,7 @@
 //      paused (control.py) nothing runs, but for the frames RUN asked for.
 //
 
+#include "storage_module.h"
 #include "dai_module.h"
 #include "common_module.h"
 #include "commit.h"                                                                 // BUILD_COMMIT (made by the build)
@@ -93,6 +94,7 @@ bool DAIUpdate(void) {
     if (draw) { lastDrawn = now;framesDrawn++; }
     DAIBootUpdate();
     DAIRunFrame(draw);
+    if (DAITapeMotor()) STGLoading();                                               // Flash the LED
     if (!fast) nextTime += DAI_FRAME_US / speed;
     framesRun++;
     if (framesLeft != 0) framesLeft--;
