@@ -9,3 +9,5 @@ On 25th December 2026, when the shared parts were replaced, 78 programs were run
 The Windows version, run under Wine with Phoenix, was the same as the Linux one.
 
 On 26th December 2026 all 72 tapes of Vivien's games were run with version 1.2, for two minutes each, and the 28 with the most parts were taken past their start screens. All start. `dairunner_sd` needs SD-DOS, and wasn't tried. The benchmarks of 1981 are in `development/hardware.md`.
+
+On 27th December 2026, for version 1.3, the disk drives passed their 14 tests, with the card's own ROM and a real DOS : starting, IDISK, SAVE, LOAD, COPY and DELETE among them (`development/tests.md`).

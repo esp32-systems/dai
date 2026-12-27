@@ -2,7 +2,7 @@
 
 Newest first.
 
-## Not released yet
+## 27th December 2026 : version 1.3
 
 - **Disk drives.** The DAI Floppy Disk Drive's controller card is emulated, running its own ROM, with two drives of 320K. It reads `.hfe` files, and reads and writes `.dsk`. The DAI's older 80K disks are converted. It needs `disk.rom` (`../roms.md`), and without it, or with no disk in, the DAI is as it was : all 72 tapes give the same memory and picture.
 - **The debugger's ROM bank** is in its colours, and in line with the rest.
