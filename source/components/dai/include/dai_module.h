@@ -45,7 +45,7 @@ int DAIGetBank(void);                                                           
 void DAISetBank(int n);
 uint8_t *DAISetFixedRom(const uint8_t *rom);                                        // Copies it, and gives where it is
 void DAISetBankRoms(const uint8_t *const banks[4]);
-void DAIGetDebugInfo(int line,char *buffer);
+void DAIGetDebugInfo(int n,char *buffer);                                           // A name, a tab and a value
 
 //
 //      The ROMs, and changes to them (dai_roms.c)
@@ -67,6 +67,8 @@ void DAISetSpeed(int times);                                                    
 int DAIGetSpeed(void);
 void DAIPause(bool on);
 bool DAIIsPaused(void);
+void DAISetFastDisks(bool on);                                                      // Flat out while a disk is used
+bool DAIHasFastDisks(void);
 void DAIRunFrames(uint32_t frames);                                                 // Run some, then pause
 uint32_t DAIFramesLeft(void);
 uint32_t DAIGetFrameCount(void);

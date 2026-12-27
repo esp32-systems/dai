@@ -10,7 +10,8 @@ This is an emulator for the DAI Personal Computer, a Belgian home computer of 19
 | **The picture** | All of its modes, which can be mixed on the screen. |
 | **Sound** | Three oscillators and the noise, in stereo. |
 | **Paddles** | The mouse, or gamepads. |
-| **The menu (Print Screen)** | Tapes, the start screen, the font and the speed. |
+| **Disks** | Two drives of 320K : the DAI Floppy Disk Drive's own card and ROM. It reads `.hfe`, and reads and writes `.dsk`. |
+| **The menu (Print Screen)** | Tapes, disks, the start screen, the font and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, the stack and memory. Step, step over, run to a breakpoint, reset. |
 
 ```
@@ -24,7 +25,7 @@ make -C source/dai upload      on the board
 | --- | --- |
 | `install.md` | Putting a ready made version on the board, or on Windows |
 | `roms.md` | The ROMs it needs, and where they go |
-| `usage.md` | How to build it and use it, the options, tapes, the keys, and `control.py` |
+| `usage.md` | How to build it and use it, the options, tapes, disks, the keys, and `control.py` |
 | `tapes.md` | What is in a `.dtp` file |
 | `limits.md` | What isn't emulated, or isn't exactly |
 | `enhancements.md` | What it has that a real one doesn't |

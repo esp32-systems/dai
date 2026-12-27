@@ -17,6 +17,8 @@
 #include "daipc.h"
 #include "cpu_module.h"
 #include "dai_module.h"
+#include "floppy_module.h"
+#include "storage_module.h"
 #include "input.h"
 #include "menu.h"
 #include "roms_module.h"
@@ -37,6 +39,8 @@ static ROMFILE romFiles[] = {                                                   
     { NULL,0,NULL }
 };
 
+static ROMFILE diskRom[] = { { "disk.rom",FLP_ROM_SIZE,NULL },{ NULL,0,NULL } };     // The same, but it needn't be there
+
 static const char *tapeOption = NULL,*typeOption = NULL,*screenshot = NULL,*dumpFile = NULL;
 static int framesOption = 0,speedOption = -1;
 static bool runOption = false;
@@ -49,9 +53,11 @@ static void _Options(void) {
         char *option = COMArgument(i),*value = COMArgument(i + 1);
         if (strcmp(option,"-originalrom") == 0) DAISetOwnRom(true);
         if (strcmp(option,"-originalfont") == 0) DAISetOwnFont(true);
+        if (strcmp(option,"-realdisks") == 0) DAISetFastDisks(false);
         if (strcmp(option,"-run") == 0) runOption = true;
         if (value == NULL) continue;
         if (strcmp(option,"-load") == 0) tapeOption = value;
+        if ((strcmp(option,"-disk") == 0 || strcmp(option,"-disk1") == 0) && !FLPInsert(option[5] == '1',strcmp(value,"-") == 0 ? "" : value)) LOG("No disk %s",value);
         if (strcmp(option,"-type") == 0) typeOption = value;
         if (strcmp(option,"-speed") == 0) speedOption = (strcasecmp(value,"max") == 0) ? 0 : atoi(value);
         if (strcmp(option,"-frames") == 0) framesOption = atoi(value);
@@ -96,6 +102,26 @@ static bool _SaveMemory(void) {
 }
 
 /**
+ * @return     true if the disk drives' ROM is there, and is the right size.
+ */
+static bool _IsDiskROM(void) {
+    FSOBJECTINFO info;
+    if (STGIsAvailable() && FSStatus("/roms/dai/disk.rom",&info) == 0) return info.size == FLP_ROM_SIZE;
+    #ifdef RUNTIME
+    char path[1024];
+    snprintf(path,sizeof(path),"%sroms/dai/disk.rom",SYSProgramDirectory());        // (As ROMLoad() looks)
+    FILE *f = fopen(path,"rb");
+    if (f == NULL) return false;
+    fseek(f,0,SEEK_END);
+    const bool ok = ftell(f) == FLP_ROM_SIZE;
+    fclose(f);
+    return ok;
+    #else
+    return false;
+    #endif
+}
+
+/**
  * @brief      Get its ROMs, from the storage : it waits until they are all there.
  *
  * @return     false if they never will be, or it is being closed.
@@ -104,6 +130,7 @@ static bool _LoadROMs(void) {
     CTLSetWaiting(true);
     if (!ROMLoad("dai",romFiles,CTLUpdate)) return false;
     CTLSetWaiting(false);
+    if (_IsDiskROM() && ROMLoad("dai",diskRom,CTLUpdate)) FLPSetROM(diskRom[0].data);
     return true;
 }
 
@@ -144,6 +171,7 @@ int MAINPROGRAM(void) {
         if (frame && framesOption > 0 && next >= framesOption) break;
         COMUpdate();
     }
+    FLPSave();
     if (screenshot != NULL && !_SavePicture()) return 1;
     if (dumpFile != NULL && !_SaveMemory()) return 1;
     return 0;

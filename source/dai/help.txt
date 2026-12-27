@@ -1,5 +1,8 @@
   -load <tape>        put a tape in : a .dtp, .dai, .bas, .bin or .tab, or a directory of them
   -run                and start it : its boot line, or LOAD and RUN
+  -disk <file>        put a disk in drive 0 : a .dsk, or a .hfe (a .dsk is made from it) ; - is none
+  -disk1 <file>       and in drive 1
+  -realdisks          disks at their real speed (not flat out while one is used)
   -type <text>        type it when BASIC is ready, after what -run types : \n is RETURN
   -speed <n>          run at n times the speed (1-16) ; 0, or max, is flat out
   -originalrom        the DAI's own start screen (not the dark blue one)

@@ -27,6 +27,9 @@ The DAI shows its start screen, and waits for a key. **Press the space bar**, an
 | --- | --- |
 | `-load <tape>` | Put a tape in, press the space bar for you, and get to BASIC |
 | `-run` | And start it, by typing what its header says, or `LOAD:RUN` |
+| `-disk <file>` | Put a disk in drive 0. `-` is none |
+| `-disk1 <file>` | And in drive 1 |
+| `-realdisks` | Disks at their real speed |
 | `-type <text>` | Type this, when BASIC is ready. `\n` is RETURN |
 | `-speed <n>` | Run at n times the speed, 1 to 16. 0 or `max` is as fast as it will go |
 | `-originalrom` | The DAI's own start screen |
@@ -75,11 +78,13 @@ Print Screen opens it over the display, and the DAI stops until it is closed. Up
 | Load and run the tape | The one that is in, from its start, or if there is none it asks for one. The DAI is reset first |
 | Tape | Only put one in, or take it out |
 | Position | Where it is wound to. Left and Right wind it, and Return lists what is on it |
+| Drive 0, Drive 1 | Put a disk in, make a new one, or take it out |
+| Disk speed | Fast (as fast as it will go while a disk is used), or Real |
 | Start screen | Dark blue, or the DAI's own. It is reset |
 | Font | Carton, or the DAI's own |
 | Speed | Normal, 2, 4 or 8 times, or Turbo |
 
-Below them is what the tape says about itself. The settings, and which tape is in and where, are kept in `dai.cfg` (on the SD card, in `/dai`).
+Below them is what the tape says about itself. The settings, which tape is in and where, and which disks, are kept in `dai.cfg` (on the SD card, in `/dai`).
 
 ## Tapes
 
@@ -89,6 +94,75 @@ Below them is what the tape says about itself. The settings, and which tape is i
 - **`LOAD` reads the next thing on the tape.** Wind it back with Position to load something again.
 - **`SAVE`** adds to the end of a `.dtp`, or makes a file in a directory. With anything else in, or nothing, it goes to `saves.dtp`. Press the space bar when it asks.
 - `source/scripts/maketape.py` makes a `.dtp`, and `daitape.py` changes them to and from sound.
+
+## Disks
+
+These are the DAI Floppy Disk Drive's : two drives of 320K. The computer in its controller is emulated too, and runs its own ROM.
+
+### What it needs
+
+| File | On the board's SD card | On the PC, in the storage directory (`disks/`) |
+| --- | --- | --- |
+| The drives' ROM, `disk.rom` (`roms.md` says where it is from) | `/roms/dai/disk.rom` | `build/roms/dai/disk.rom` is found by itself |
+| A disk with the DOS on it, such as `dos2.hfe` | Anywhere, such as `/dai/disks` | Anywhere |
+
+Copy them with the card in a PC, or over USB-C :
+
+```
+python3 source/scripts/control.py put disk.rom /roms/dai/disk.rom
+python3 source/scripts/control.py mkdir /dai/disks
+python3 source/scripts/control.py put dos2.hfe /dai/disks/dos2.hfe
+```
+
+**Then turn the board off and on**, as the ROM is only looked for when the emulator starts. Without it, putting a disk in says that `disk.rom` is needed.
+
+### Starting the DOS
+
+1. Print Screen opens the menu. Choose **Drive 0**, and the DOS disk.
+2. Choose **Reset**, and close the menu.
+3. At the start screen **press RETURN, not the space bar**. A disk that starts with a menu takes a space as the first letter of the name you type.
+4. When there is a `*`, type `DIR 0`. It lists what is on the disk, and how many sectors are left.
+
+The disk stays in, so the DOS starts each time that the emulator does.
+
+### A disk of your own
+
+1. In the menu, choose **Drive 1**, and "(a new disk)" in the list.
+2. Type `IDISK 1`. It formats the disk in drive 1, **and everything that was on it is lost**. "DISK ERROR" usually means that there is no disk in the drive : look at Drive 1 in the menu.
+3. Save something, and get it back :
+
+```
+10 PRINT "HELLO"
+SAVE "HELLO:1"
+NEW
+LOAD "HELLO:1"
+RUN
+DIR 1
+```
+
+A disk made like this has no DOS. Keep the DOS disk in drive 0, and yours in drive 1.
+
+### The DOS's commands
+
+| Type | For |
+| --- | --- |
+| `DIR 0`, `DIR 1` | What is on drive 0, or drive 1. It needs the number |
+| `LOAD "NAME"`, `SAVE "NAME:1"` | A BASIC program. `:1` is drive 1 |
+| `COPY NAME.BAS NEW.BAS:1` | Copy a file |
+| `RENAME NAME.BAS NEW.BAS`, `DELETE NAME.BAS`, `RECOVER NAME.BAS` | RECOVER gets a deleted one back, or ends PROTECT |
+| `PROTECT NAME.BAS` | It can't be written |
+| `IDISK 1` | Format the disk in drive 1. **Everything on it is lost** |
+
+### Disk files
+
+- **`.dsk`** is only the sectors, 327680 bytes. What the DAI writes is saved in it, a second after the drive has stopped.
+- **`.hfe`** is how real disks are read. It is never changed : the first time one is put in, a `.dsk` with the same name is made beside it, and used from then on. To start again from the `.hfe`, delete the `.dsk`.
+- **A file that is read only** is a protected disk. SAVE then says "FILE IS NOT OPENED FOR ACCESS".
+- **A new disk** : choose "(a new disk)" in the list, or `control.py newdisk`. It is empty until IDISK has formatted it.
+- **The DAI's older disks**, of 80K, have their files copied to a 320K one when the `.dsk` is made. The DOS on them still says how much of 80K is left.
+- **A disk with no DOS** in drive 0 leaves the DAI at its start screen. Put it in drive 1.
+- **With no disk in** when the DAI is reset, it starts as it does without the drives.
+- With the DOS running, `LOAD` and `SAVE` are for disks, not tapes.
 
 ## The debugger
 
@@ -103,26 +177,15 @@ Scroll Lock stops the 8080 and shows the debugger : the code around PC, the regi
 | F2 | Code address back to PC |
 | F1 | Reset |
 | 0-9, A-F | Type a code address ; with SHIFT or CTRL, the memory address |
+| Up, Down | The memory, a screenful back or on |
 | TAB (held) | Show the DAI's display |
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator, on the board over its USB-C cable or on the PC (`-r`, with the emulator started with `-control`). Run it alone for all the commands.
-
-| Command | |
-| --- | --- |
-| `ls`, `get`, `put`, `rm`, `mv`, `mkdir` | Files on the SD card |
-| `roms` | Put the ROMs on the SD card |
-| `load <file>`, `tape [file]`, `in` | Load and run a tape, only put one in, and show which is in |
-| `wind <record>`, `records` | Wind it, and list what is on it |
-| `type <text>`, `ready`, `screen` | Type, wait for BASIC, and read the screen |
-| `key <keys>`, `paddle <pot> <value>` | Press keys, or turn a paddle |
-| `menu`, `shot [file]` | What the menu shows ; save the display, as a PNG file |
-| `reset`, `pause`, `resume`, `run <frames>`, `speed [n]` | |
-| `regs`, `peek`, `poke`, `sound` | The registers, memory, and what is sounding |
-| `bench`, `cores` | How fast it goes, and what each core is doing |
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
-python3 source/scripts/control.py put game.dtp games/
-python3 source/scripts/control.py load /games/game.dtp
+control.py try game.dtp         copy a tape to the SD card, and load it
+control.py type 'PRINT 6*7\n'   type
+control.py shot                 save the display, as shot.png
 ```

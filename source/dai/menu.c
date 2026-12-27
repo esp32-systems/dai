@@ -34,6 +34,7 @@
 #include "display_module.h"
 #include "sound_module.h"
 #include "storage_module.h"
+#include "floppy_module.h"
 #include "usb_keycodes.h"
 #ifdef CPU_DEBUGGER
 #include "cpu_debugger.h"
@@ -160,9 +161,22 @@ static bool _Load(const char *name) { return DAITapeStart(name,true); }
 
 static bool _Insert(const char *name) { return DAITapeInsert(name); }              // (NULL takes it out.)
 
+//
+//      Which disk is in is only seen by the DAI's ROM when it is reset. (The card is there from the first one put in.)
+//
+static bool _InsertDisk(int drive,const char *name) {
+    if (!FLPHasROM() && name != NULL) return false;
+    return FLPInsert(drive,name);
+}
+static bool _Insert0(const char *name) { return _InsertDisk(0,name); }
+static bool _Insert1(const char *name) { return _InsertDisk(1,name); }
+
 #define TAPES           ".dtp.dai.bas.bin.tab."
 #define THIS_DIRECTORY  "(this directory)"                                          // All the tapes in it, as one
 #define KIND_RECORDS    (2)
+#define KIND_DISKS      (3)                                                         // And after it
+#define DISKS           ".dsk.hfe."
+#define NEW_DISK        "(a new disk)"
 
 static const struct {
     const char *title;
@@ -172,7 +186,9 @@ static const struct {
 } kinds[] = {
     { "Load and run",TAPES,NULL,_Load },
     { "Tape",TAPES,"(none)",_Insert },
-    { "Wind it to before",NULL,NULL,NULL }                                          // (Lists its records.)
+    { "Wind it to before",NULL,NULL,NULL },                                         // (Lists its records.)
+    { "Drive 0",DISKS,"(none)",_Insert0 },
+    { "Drive 1",DISKS,"(none)",_Insert1 }
 };
 static int kind = 0;                                                                // The one being chosen
 static int specials = 0;                                                            // How many of the list aren't files
@@ -182,13 +198,29 @@ static void _BrowseTape(void) { _Browse(1); }
 static void _BrowseRecords(void);
 static void _TapeName(char *buffer,int size) { snprintf(buffer,size,"%s",_Leaf(DAITapeKind() == DAI_TAPE_NONE ? NULL : DAITapeName())); }
 
+static void _BrowseDisk(int drive) {
+    if (!FLPHasROM()) { _Say("It needs /roms/dai/disk.rom");return; }
+    _Browse(KIND_DISKS + drive);
+}
+static void _BrowseDisk0(void) { _BrowseDisk(0); }
+static void _BrowseDisk1(void) { _BrowseDisk(1); }
+static void _DiskName(int drive,char *buffer,int size) {
+    snprintf(buffer,size,"%s%s",FLPIsProtected(drive) ? "(read only) " : "",FLPName(drive)[0] == '\0' ? "None" : _Leaf(FLPName(drive)));
+}
+static void _DiskName0(char *buffer,int size) { _DiskName(0,buffer,size); }
+static void _DiskName1(char *buffer,int size) { _DiskName(1,buffer,size); }
+static void _DiskSpeed(char *buffer,int size) { snprintf(buffer,size,"%s",DAIHasFastDisks() ? "Fast" : "Real"); }
+static void _ChangeDiskSpeed(int direction) { (void)direction;DAISetFastDisks(!DAIHasFastDisks()); }
+
 static const ITEM items[] = {
     { "Reset",NULL,NULL,_Reset },
     { NULL,NULL,NULL,NULL },
     { "Tape",_TapeName,NULL,_BrowseTape },
     { "Load and run the tape",NULL,NULL,_ResetAndRun },
     { "Position",_Position,_ChangePosition,_BrowseRecords },
-    { NULL,NULL,NULL,NULL },
+    { "Drive 0",_DiskName0,NULL,_BrowseDisk0 },
+    { "Drive 1",_DiskName1,NULL,_BrowseDisk1 },
+    { "Disk speed",_DiskSpeed,_ChangeDiskSpeed,NULL },
     { "Start screen",_Screen,_ChangeScreen,NULL },
     { "Font",_Font,_ChangeFont,NULL },
     { "Speed",_Speed,_ChangeSpeed,NULL },
@@ -231,7 +263,8 @@ static void _AddEntry(const char *name,bool isDirectory) {
 static void _ReadDirectory(void) {
     entryCount = entry = top = 0;
     if (kinds[kind].none != NULL) _AddEntry(kinds[kind].none,false);
-    if (strcmp(directory,"/") != 0) _AddEntry(THIS_DIRECTORY,false);
+    if (kind >= KIND_DISKS) _AddEntry(NEW_DISK,false);
+    else if (strcmp(directory,"/") != 0) _AddEntry(THIS_DIRECTORY,false);
     specials = entryCount;
     if (strcmp(directory,"/") != 0) _AddEntry("..",true);
     int first = entryCount;
@@ -276,6 +309,23 @@ static void _Browse(int k) {
 static void _BrowseRecords(void) { _Browse(KIND_RECORDS); }
 
 /**
+ * @brief      Make an empty disk here, with the first name that isn't used, and put it in.
+ */
+static void _MakeDisk(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    FSOBJECTINFO info;
+    for (int n = 1;n < 100;n++) {
+        if (snprintf(name,sizeof(name),"%s/disk%02d.dsk",directory[1] == '\0' ? "" : directory,n) >= (int)sizeof(name)) break;
+        if (FSStatus(name,&info) == 0) continue;
+        if (!FLPNew(name) || !kinds[kind].insert(name)) break;
+        settingsChanged = true;browsing = false;
+        _Say("%s is empty. IDISK %d formats it",_Leaf(name),kind - KIND_DISKS);
+        return;
+    }
+    _Say("It can't be made");
+}
+
+/**
  * @brief      Return, on the list.
  */
 static void _ChooseEntry(void) {
@@ -293,9 +343,11 @@ static void _ChooseEntry(void) {
     if (name[1] != '\0') strcat(name,"/");
     strcat(name,e->name);
     if (e->isDirectory) { strcpy(directory,name);_ReadDirectory();return; }         // Into one
+    if (entry < specials && strcmp(e->name,NEW_DISK) == 0) { _MakeDisk();return; }
     const char *file = (entry >= specials) ? name : (strcmp(e->name,THIS_DIRECTORY) == 0) ? directory : NULL;
     if (!kinds[kind].insert(file)) { _Say("It can't be used");return; }
     settingsChanged = true;                                                         // (Which tape is in is one.)
+    if (kind == KIND_DISKS && file != NULL) { browsing = false;_Say("Reset starts the DOS on it");return; }
     MENClose();
 }
 

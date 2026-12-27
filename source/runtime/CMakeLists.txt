@@ -51,7 +51,7 @@ add_compile_options(-Wall -Wno-unused-variable -Wno-unused-function -Werror -Wno
 include_directories(include)
 set(LIBDIR ${ROOTDIR}/components)
 include_directories(${LIBDIR}/include)
-foreach(part common display usb hid keyboard sound storage roms cpu8080 ticc daivideo dai network control)
+foreach(part common display usb hid keyboard sound storage roms cpu8080 ticc daivideo wd1793 floppy dai network control)
     include_directories(${LIBDIR}/${part}/include)
 endforeach()
 
@@ -97,6 +97,8 @@ file(GLOB_RECURSE SHARED_LIB
     "${LIBDIR}/cpu8080/src/*.c"
     "${LIBDIR}/ticc/src/*.c"
     "${LIBDIR}/daivideo/src/*.c"
+    "${LIBDIR}/wd1793/src/*.c"
+    "${LIBDIR}/floppy/src/*.c"
     "${LIBDIR}/dai/src/*.c"
     "${LIBDIR}/network/src/network.c"
     "${LIBDIR}/control/src/*.c")

@@ -8,6 +8,7 @@ No code was copied from another emulator.
 | --- | --- |
 | commander-x16, `2750120` (the owner's) | common, display, usb, hid, keyboard, sound, storage, roms, network, the build and the runtime |
 | aquarius-plus, `9bd64d0` (the owner's) | The menu, settings and much of `control` and `control.py`, by way of the Lynx |
+| x1, `3929e91` (the owner's) | wd1793, the disk controller, and how `floppy_disk.c` makes tracks |
 | sinclair-ql (the owner's) | The debugger's first version |
 
 The other systems have Z80s but no 8080, so there was none to compare this one with.
@@ -30,4 +31,6 @@ The other systems have Z80s but no 8080, so there was none to compare this one w
 | `documents/reference/character.bin` | The character ROM |
 | `documents/reference/DAI_*` | The handbook, the reference manual and its listings |
 | `documents/reference/sddos` | SD-DOS 1.0's ROM source, by Pierre Durant |
+| `documents/reference/floppy` | The disk drives' ROMs and manual, from the PARADAI archive (`../roms.md`). Dumped by Kris Garrein |
+| `disks/dos` | The DOS 2 disk, and in `old` the 27 of 80K, from there too (`programmes/KrisGarrein/DAI-320K.zip`) |
 | `disks/games` | 60 games, from Bruno Vivien's DAI site (its `readme.md` has the address) |

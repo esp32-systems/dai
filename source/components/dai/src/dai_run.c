@@ -19,6 +19,7 @@
 
 #include "storage_module.h"
 #include "dai_module.h"
+#include "floppy_module.h"
 #include "common_module.h"
 #include "commit.h"                                                                 // BUILD_COMMIT (made by the build)
 #include "sound_module.h"
@@ -29,6 +30,7 @@
 
 static int speed = 1;                                                               // Times real speed, 0 for flat out
 static bool paused = false;
+static bool fastDisks = true;                                                       // Flat out while one is used
 static uint32_t framesLeft = 0;                                                     // Paused, but run these first
 static bool drawNext = false;                                                       // Whatever else, draw the next
 static uint64_t nextTime = 0;                                                       // When the next is due
@@ -57,6 +59,8 @@ void DAIPause(bool on) {
 }
 
 bool DAIIsPaused(void) { return paused; }
+void DAISetFastDisks(bool on) { fastDisks = on; }
+bool DAIHasFastDisks(void) { return fastDisks; }
 
 /**
  * @brief      Run some frames, then pause.
@@ -79,7 +83,7 @@ bool DAIUpdate(void) {
     static bool wasFast = false;
     if (paused && framesLeft == 0) return false;
     const uint64_t now = COMClockMicroseconds();
-    const bool fast = (speed == 0 || DAIBootIsStarting() || DAITapeMotor());                                          // Chosen, or needed
+    const bool fast = (speed == 0 || DAIBootIsStarting() || DAITapeMotor() || (fastDisks && FLPIsBusy()));                                          // Chosen, or needed
     if (wasFast && !fast) _StartAgain();
     wasFast = fast;
     bool draw = true;
@@ -94,7 +98,7 @@ bool DAIUpdate(void) {
     if (draw) { lastDrawn = now;framesDrawn++; }
     DAIBootUpdate();
     DAIRunFrame(draw);
-    if (DAITapeMotor()) STGLoading();                                               // Flash the LED
+    if (DAITapeMotor() || FLPIsBusy()) STGLoading();                                               // Flash the LED
     if (!fast) nextTime += DAI_FRAME_US / speed;
     framesRun++;
     if (framesLeft != 0) framesLeft--;

@@ -80,6 +80,20 @@ static void _Register(int col,int row,const char *name,uint32_t value,int digits
     _Hex(col + strlen(name) + 1,row,value,digits,DBG_DATA,DBG_BACKGROUND);
 }
 
+static uint64_t frameStart = 0;                                                     // The cycle count when this frame began
+
+/**
+ * @brief      The machine calls this when each frame begins.
+ */
+void DBGNewFrame(void) { frameStart = cpu8080.totalCycles; }
+
+static void _Cycles(int col,int row) {                                              // Since then (a reset can put the count back)
+    char buffer[12];
+    const uint64_t now = cpu8080.totalCycles;
+    snprintf(buffer,sizeof(buffer),"%u",(unsigned)(now < frameStart ? now : now - frameStart));
+    _Text(col,row,buffer,DBG_DATA,DBG_BACKGROUND);
+}
+
 /**
  * @brief      Fill the grid with the debugger screen.
  */
@@ -117,13 +131,19 @@ void DBGDrawScreen(void) {
     _Text(REGISTERS + 3,4,buffer,DBG_DATA,DBG_BACKGROUND);
     _Text(REGISTERS + 15,4,cpu8080.iff ? "EI" : "DI",DBG_DATA,DBG_BACKGROUND);
     if (cpu8080.halted) _Text(REGISTERS + 18,4,"HALT",DBG_HIGHLIGHT,DBG_BACKGROUND);
-    _Register(REGISTERS,7,"CY",(uint32_t)cpu8080.totalCycles,10);
+    _Text(REGISTERS,7,"CY",DBG_ADDRESS,DBG_BACKGROUND);
+    _Cycles(REGISTERS + 3,7);
     _Text(REGISTERS,8,"BP",DBG_ADDRESS,DBG_BACKGROUND);                              // The breakpoint, if there is one.
     if (dbg.breakpoint >= 0) _Hex(REGISTERS + 3,8,dbg.breakpoint,4,DBG_DATA,DBG_BACKGROUND);
     else _Text(REGISTERS + 3,8,"----",DBG_DATA,DBG_BACKGROUND);
     if (dbgInfo != NULL) {                                                          // The machine's (the ROM bank).
         buffer[0] = '\0';dbgInfo(0,buffer);
-        _Text(REGISTERS + 9,8,buffer,DBG_DATA,DBG_BACKGROUND);
+        char *value = strchr(buffer,'\t');                                          // Its name, a tab, and its value
+        if (value != NULL) {
+            *value++ = '\0';
+            _Text(REGISTERS + 12,8,buffer,DBG_ADDRESS,DBG_BACKGROUND);
+            _Text(REGISTERS + 15,8,value,DBG_DATA,DBG_BACKGROUND);
+        }
     }
     _Text(REGISTERS,10,"Stack",DBG_ADDRESS,DBG_BACKGROUND);                          // The stack : higher addresses
     for (int i = 0;i < STACK_LINES;i++) {                                           // above, so it grows down the

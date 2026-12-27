@@ -34,6 +34,9 @@
 //                                  record, 2 composite, 3 directory
 //      WIND <n>                    To before record n
 //      RECORDS                     OK <type>:<length>:<name>, comma separated
+//      DISK <drive> [<name>|-]     OK <name> : what is in drive 0 or 1 ; put one in (.dsk, .hfe), or take it out
+//      NEWDISK <file>              Make an empty .dsk
+//      CARD                        OK <on> <stuck> <pc> <latch> <track 0> <track 1> <ports ABC read> <the DAI's>
 //      SCREEN                      OK <text> : the screen's text lines, each ending with $0A
 //      REGS                        OK <af> <bc> <de> <hl> <sp> <pc> <iff> <ROM bank>
 //      SETREG <reg> <value>        AF BC DE HL SP PC
@@ -62,6 +65,7 @@
 #include <ctype.h>
 #include "control_module.h"
 #include "dai_module.h"
+#include "floppy_module.h"
 #include "cpu_module.h"
 #include "keyboard_module.h"
 #include "sound_module.h"
@@ -439,6 +443,32 @@ static void _Keys(void) {
 static const CTLMENU *menu = NULL;
 void CTLSetMenu(const CTLMENU *m) { menu = m; }
 
+static void _Disk(void) {
+    uint32_t drive;
+    char name[FS_MAXFILENAMESIZE+1];
+    if (!_Number(1,&drive) || drive >= FLP_DRIVES) { _Error("arguments",0);return; }
+    if (argumentCount > 2) {
+        if (!_Name(2,name)) { _Error("arguments",0);return; }
+        const bool isNone = strcmp(name,"-") == 0;
+        if (!isNone && !FLPHasROM()) { _Error("/roms/dai/disk.rom is needed",0);return; }
+        if (!FLPInsert(drive,isNone ? "" : name)) { _Error("it isn't a disk, or is in the other drive",0);return; }
+    }
+    _Reply("OK ");
+    _AddHex((const uint8_t *)FLPName(drive),strlen(FLPName(drive)));
+}
+
+static void _NewDisk(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    if (!_Name(1,name)) { _Error("arguments",0);return; }
+    if (FLPNew(name)) _Reply("OK"); else _Error("it is there already, or can't be made",0);
+}
+
+static void _Card(void) {
+    char state[80];
+    FLPShowState(state,sizeof(state));
+    _Reply("OK ");strcat(reply,state);
+}
+
 static void _Menu(void) {
     _Reply("OK");
     if (menu == NULL || !menu->isOpen()) return;
@@ -500,6 +530,9 @@ static void _Execute(void) {
     else if (strcmp(word,"RENAME") == 0) _Rename();
     else if (strcmp(word,"PUT") == 0) _Put();
     else if (strcmp(word,"TAPE") == 0) _Tape();
+    else if (strcmp(word,"DISK") == 0) _Disk();
+    else if (strcmp(word,"NEWDISK") == 0) _NewDisk();
+    else if (strcmp(word,"CARD") == 0) _Card();
     else if (strcmp(word,"SCREEN") == 0) _Screen();
     else if (strcmp(word,"WIND") == 0) _Wind();
     else if (strcmp(word,"RECORDS") == 0) _Records();

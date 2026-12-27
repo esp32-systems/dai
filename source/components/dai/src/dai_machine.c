@@ -26,6 +26,7 @@
 #include "dai_module.h"
 #include "ticc_module.h"
 #include "daivideo_module.h"
+#include "floppy_module.h"
 #include "common_module.h"
 #include "dai_symbols.h"
 
@@ -97,6 +98,9 @@ static inline void _CPUWrite(uint16_t a,uint8_t d) { _cpuCycles += RAM_WAIT(a);_
 #define CPU_WRITE8(a,d)     _CPUWrite(a,d)
 #define CPU_INTERRUPT_ACK() TICCAcknowledge()
 #include "cpu_execute.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
 
 /**
  * @brief      The CPU's cycles since the reset, exactly : the instructions of the line being
@@ -107,10 +111,13 @@ uint64_t DAICycles(void) {
 }
 
 /**
- * @brief      The debugger's line about the machine : the ROM bank, and the reset mapping.
+ * @brief      The debugger's fields about the machine : the ROM bank, and RST while the reset mapping is on.
+ *
+ * @param[in]  n       Which
+ * @param      buffer  Its name, a tab, and its value ; or nothing
  */
-void DAIGetDebugInfo(int line,char *buffer) {
-    if (line == 0) sprintf(buffer,"Bank %d%s",DAIGetBank(),resetMapping ? " Reset" : "");
+void DAIGetDebugInfo(int n,char *buffer) {
+    if (n == 0) sprintf(buffer,"BK\t%d%s",DAIGetBank(),resetMapping ? " RST" : "");
 }
 
 /**
@@ -130,6 +137,7 @@ void DAIInitialise(void) {
 void DAIReset(void) {
     for (unsigned a = 0;a < sizeof(ram);a++) ram[a] = (a & 0x40) ? 0xFF : 0;
     TICCReset();
+    FLPSave();
     DAIResetIO();
     DAIKeyboardReset();
     DAITypeReset();
@@ -139,6 +147,7 @@ void DAIReset(void) {
     overshoot = 0;
     framesSinceInput = framesSinceWait = 1000;
     CPUReset();
+    FLPReset();
 }
 
 /**
@@ -197,6 +206,9 @@ uint64_t daiTimeCPU = 0,daiTimeVideo = 0,daiTimeOther = 0;
  * @param[in]  draw  false : the picture isn't drawn (the machine is the same)
  */
 void DAIRunFrame(bool draw) {
+    #ifdef CPU_DEBUGGER
+    DBGNewFrame();
+    #endif
     const uint64_t start = COMClockMicroseconds();
     uint64_t cpu = 0,video = 0,before,after;
     DAIKeyboardUpdate();
@@ -209,11 +221,13 @@ void DAIRunFrame(bool draw) {
         before = COMClockMicroseconds();
         overshoot = (cycles > 0) ? CPUExecute(cycles) - cycles : -cycles;
         TICCTick();
+        FLPRunTo(cpu8080.totalCycles);                                              // (DAICycles() has this line twice until the next.)
         after = COMClockMicroseconds();
         DAIVideoLine(line);
         cpu += after - before;video += COMClockMicroseconds() - after;
     }
     DAIVideoEndFrame();
+    FLPUpdate();
     daiTimeCPU += cpu;daiTimeVideo += video;
     daiTimeOther += COMClockMicroseconds() - start - cpu - video;
     framesSinceInput = inputSeen ? 0 : framesSinceInput + 1;

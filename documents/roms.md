@@ -25,6 +25,16 @@ V1.0 won't do : the tape and typing depend on where things are in V1.1.
 
 The emulator changes a copy of two of them, for its start screen and its font. The menu can turn both off (`enhancements.md`).
 
+## The disk drives' ROM
+
+It is only needed for disks (`usage.md`). Without it the DAI has no disk drives, and it isn't asked for.
+
+| File | Bytes | What it is | SHA-256 |
+| --- | --- | --- | --- |
+| `disk.rom` | 4096 | The DAI Floppy Disk Drive's own ROM, a 2732 with the label "SDOS/80 290783" | `4b6b230b18484e750603f0986bf5e458abba374fe0fc2919ad1c70d3ac6437df` |
+
+It goes in `/roms/dai/` with the others. One of another size isn't used. The PARADAI archive has a dump by Kris Garrein : https://filedn.eu/l8fxcG16N8iQwXfMASdK9c4/DAI, in `doctechnique/ContenuProms/DAI-DOS-Double-lecteur-de-disquettes.zip`. The disk to start with, "DAI-DOS2-bootable.hfe", is in it too. Its 8K ROM, SDOS 3.0, looks for a DOS that none of the disks found have, so it isn't used.
+
 ## Getting them
 
 - **From your own DAI.**

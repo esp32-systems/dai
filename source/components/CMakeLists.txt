@@ -15,7 +15,7 @@
 #
 # *******************************************************************************************
 
-set(LIBRARY_PARTS common display usb hid keyboard sound storage roms cpu8080 ticc daivideo dai network control)
+set(LIBRARY_PARTS common display usb hid keyboard sound storage roms cpu8080 ticc daivideo wd1793 floppy dai network control)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)

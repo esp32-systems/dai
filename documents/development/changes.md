@@ -2,6 +2,15 @@
 
 Newest first.
 
+## Not released yet
+
+- **Disk drives.** The DAI Floppy Disk Drive's controller card is emulated, running its own ROM, with two drives of 320K. It reads `.hfe` files, and reads and writes `.dsk`. The DAI's older 80K disks are converted. It needs `disk.rom` (`../roms.md`), and without it, or with no disk in, the DAI is as it was : all 72 tapes give the same memory and picture.
+- **The debugger's ROM bank** is in its colours, and in line with the rest.
+- **`control.py` is the same in every one of these emulators.** What is only for this one is in `machine.py`, beside it. All the commands are in `documents/control.md`. Some have changed : `load <file>`, for one on the storage, is `start`, `tape` says which is in, and `tape -` takes it out ; `sound` is `voices`, `run` takes its frames in decimal. It can `try` a file from the PC, and `shot` takes PNG or PPM.
+- **The debugger's keys are the same in every one of these emulators.** Up and Down move its memory, and Escape runs it. They are all in `documents/usage.md`.
+- **The debugger's cycles are those since the frame began**, in decimal.
+- **The debugger's names are green and its values cyan**, in columns.
+
 ## 26th December 2026 : version 1.2
 
 - **The 8080 waits for the video when it uses RAM**, as the two share it : 2 cycles for each byte, on average. BASIC is 5% or 6% slower than it was, as a magazine's benchmarks of 1981 show a real one is, and programs in RAM up to a third. `hardware.md` has how it was worked out.

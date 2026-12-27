@@ -30,6 +30,7 @@ typedef void (*DBGINFOFUNCTION)(int line,char *buffer);                         
 void DBGStartStopped(void);                                                         // Start in the debugger (-debug)
 int DBGExecute(int cycles);                                                         // CPUExecute(), under the debugger
 bool DBGIsStopped(void);
+void DBGNewFrame(void);                                                             // The machine : a frame begins (CY counts from it)
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.
 int DBGDisassemble(uint16_t address,char *buffer);                                  // One instruction, returns its length.
 int32_t DBGStepOverAddress(uint16_t address);                                       // After a call or rst there, else -1.

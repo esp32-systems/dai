@@ -50,7 +50,7 @@ def Screen():
 
 def Start():                                                                       # Reset, past the banner, ready
     Control("reset")
-    Control("tape")
+    Control("tape","-")
     time.sleep(1.5)
     Control("type"," ");Control("ready")
 
