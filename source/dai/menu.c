@@ -199,7 +199,7 @@ static void _BrowseRecords(void);
 static void _TapeName(char *buffer,int size) { snprintf(buffer,size,"%s",_Leaf(DAITapeKind() == DAI_TAPE_NONE ? NULL : DAITapeName())); }
 
 static void _BrowseDisk(int drive) {
-    if (!FLPHasROM()) { _Say("It needs /roms/dai/disk.rom");return; }
+    if (!FLPHasROM()) { _Say("It needs /dai/system/disk.rom");return; }
     _Browse(KIND_DISKS + drive);
 }
 static void _BrowseDisk0(void) { _BrowseDisk(0); }
