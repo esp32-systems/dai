@@ -8,7 +8,7 @@ The DAI needs six files : its firmware, V1.1, in five, and its characters. None 
 
 - If any is missing, or is the wrong size, the display lists it. It starts by itself when they are all there.
 - Or send them from the PC to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/dai/` in that. If they aren't there, `build/roms/dai/`, beside the program, is looked in. That is where `getroms.py` puts them.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `dai/system/` in that. If they aren't there, `build/roms/dai/`, beside the program, is looked in. That is where `getroms.py` puts them.
 
 ## What is needed
 
