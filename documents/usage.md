@@ -189,3 +189,7 @@ control.py try game.dtp         copy a tape to the SD card, and load it
 control.py type 'PRINT 6*7\n'   type
 control.py shot                 save the display, as shot.png
 ```
+
+## The launcher
+
+On a board with the launcher, which keeps several systems in its flash, **Shift-Pause goes to the launcher's menu**. The machine is stopped at once, as when the board is reset. Without the launcher it does nothing.
