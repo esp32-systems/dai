@@ -32,6 +32,7 @@ int DBGExecute(int cycles);                                                     
 bool DBGIsStopped(void);
 void DBGNewFrame(void);                                                             // The machine : a frame begins (CY counts from it)
 bool DBGIsShowing(void);                                                            // The debugger's screen is on the display.
+void DBGKeyPressed(uint8_t code);                                                   // For every key, as it goes down, that isn't the menu's
 int DBGDisassemble(uint16_t address,char *buffer);                                  // One instruction, returns its length.
 int32_t DBGStepOverAddress(uint16_t address);                                       // After a call or rst there, else -1.
 void DBGSetMachine(uint8_t (*peek)(uint16_t address),DBGINFOFUNCTION info,void (*reset)(void));
