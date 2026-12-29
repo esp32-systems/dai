@@ -29,7 +29,7 @@
 #include "cpu_debugger.h"
 #endif
 
-static ROMFILE romFiles[] = {                                                       // In /dai/system
+static ROMFILE romFiles[] = {                                                       // In /systems/roms/dai
     { "fixed.rom",DAI_ROM_FIXED_SIZE,NULL },
     { "bank0.rom",DAI_ROM_BANK_SIZE,NULL },
     { "bank1.rom",DAI_ROM_BANK_SIZE,NULL },
@@ -106,7 +106,7 @@ static bool _SaveMemory(void) {
  */
 static bool _IsDiskROM(void) {
     FSOBJECTINFO info;
-    if (STGIsAvailable() && FSStatus("/dai/system/disk.rom",&info) == 0) return info.size == FLP_ROM_SIZE;
+    if (STGIsAvailable() && FSStatus(STG_ROMS "dai/disk.rom",&info) == 0) return info.size == FLP_ROM_SIZE;
     #ifdef RUNTIME
     char path[1024];
     snprintf(path,sizeof(path),"%sroms/dai/disk.rom",SYSProgramDirectory());        // (As ROMLoad() looks)

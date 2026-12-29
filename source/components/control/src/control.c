@@ -450,7 +450,7 @@ static void _Disk(void) {
     if (argumentCount > 2) {
         if (!_Name(2,name)) { _Error("arguments",0);return; }
         const bool isNone = strcmp(name,"-") == 0;
-        if (!isNone && !FLPHasROM()) { _Error("/dai/system/disk.rom is needed",0);return; }
+        if (!isNone && !FLPHasROM()) { _Error(STG_ROMS "dai/disk.rom is needed",0);return; }
         if (!FLPInsert(drive,isNone ? "" : name)) { _Error("it isn't a disk, or is in the other drive",0);return; }
     }
     _Reply("OK ");

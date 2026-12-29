@@ -4,11 +4,11 @@ The DAI needs six files : its firmware, V1.1, in five, and its characters. None 
 
 ## Where they go
 
-**`/dai/system/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there.
+**`/systems/roms/dai/` on the SD card**, each as a file of its own, with the name it has below. Make the two directories, and put them there.
 
 - If any is missing, or is the wrong size, the display lists it. It starts by itself when they are all there.
 - Or send them from the PC to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `dai/system/` in that. If they aren't there, `build/roms/dai/`, beside the program, is looked in. That is where `getroms.py` puts them.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `systems/roms/dai/` in that. If they aren't there, `build/roms/dai/`, beside the program, is looked in. That is where `getroms.py` puts them.
 
 ## What is needed
 
@@ -33,7 +33,7 @@ It is only needed for disks (`usage.md`). Without it the DAI has no disk drives,
 | --- | --- | --- | --- |
 | `disk.rom` | 4096 | The DAI Floppy Disk Drive's own ROM, a 2732 with the label "SDOS/80 290783" | `4b6b230b18484e750603f0986bf5e458abba374fe0fc2919ad1c70d3ac6437df` |
 
-It goes in `/dai/system/` with the others. One of another size isn't used. The PARADAI archive has a dump by Kris Garrein : https://filedn.eu/l8fxcG16N8iQwXfMASdK9c4/DAI, in `doctechnique/ContenuProms/DAI-DOS-Double-lecteur-de-disquettes.zip`. The disk to start with, "DAI-DOS2-bootable.hfe", is in it too. Its 8K ROM, SDOS 3.0, looks for a DOS that none of the disks found have, so it isn't used.
+It goes in `/systems/roms/dai/` with the others. One of another size isn't used. The PARADAI archive has a dump by Kris Garrein : https://filedn.eu/l8fxcG16N8iQwXfMASdK9c4/DAI, in `doctechnique/ContenuProms/DAI-DOS-Double-lecteur-de-disquettes.zip`. The disk to start with, "DAI-DOS2-bootable.hfe", is in it too. Its 8K ROM, SDOS 3.0, looks for a DOS that none of the disks found have, so it isn't used.
 
 ## Getting them
 

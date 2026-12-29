@@ -103,13 +103,13 @@ These are the DAI Floppy Disk Drive's : two drives of 320K. The computer in its 
 
 | File | On the board's SD card | On the PC, in the storage directory (`disks/`) |
 | --- | --- | --- |
-| The drives' ROM, `disk.rom` (`roms.md` says where it is from) | `/dai/system/disk.rom` | `build/roms/dai/disk.rom` is found by itself |
+| The drives' ROM, `disk.rom` (`roms.md` says where it is from) | `/systems/roms/dai/disk.rom` | `build/roms/dai/disk.rom` is found by itself |
 | A disk with the DOS on it, such as `dos2.hfe` | Anywhere, such as `/dai/disks` | Anywhere |
 
 Copy them with the card in a PC, or over USB-C :
 
 ```
-python3 source/scripts/control.py put disk.rom /dai/system/disk.rom
+python3 source/scripts/control.py put disk.rom /systems/roms/dai/disk.rom
 python3 source/scripts/control.py mkdir /dai/disks
 python3 source/scripts/control.py put dos2.hfe /dai/disks/dos2.hfe
 ```
