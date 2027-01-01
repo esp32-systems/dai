@@ -10,7 +10,7 @@
 // *******************************************************************************************
 //
 //      Runs the DAI in real time, a frame (a 50th of a second) at a time. Scroll Lock stops it, in the
-//      debugger (the runtime's -debug starts it stopped), and Print Screen opens the menu. In the runtime
+//      debugger (the runtime's -debug starts it stopped), and Ctrl-F11 opens the menu. In the runtime
 //      the options in help.txt can be given.
 //
 
@@ -159,7 +159,7 @@ int MAINPROGRAM(void) {
     DBGSetMachine(DAIPeek,DAIGetDebugInfo,DAIReset);
     DBGSetIdle(CTLUpdate);                                                          // Commands work in the debugger too.
     #endif
-    LOG("DAI Personal Computer : Print Screen the menu, Scroll Lock the debugger");
+    LOG("DAI Personal Computer : Ctrl-F11 the menu, Scroll Lock the debugger");
     DAIStartClock();
     while (COMAppRunning()) {
         CTLUpdate();                                                                // Commands from control.py

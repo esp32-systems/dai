@@ -12,7 +12,7 @@
   -dump <file>        save the memory when it closes : the 48K, the stack's 256 bytes, then the
                       registers and the sound, as text
 
-Print Screen (or F12) the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
+Ctrl-F11 the menu, Scroll Lock the debugger, Ctrl-F12 turbo, Ctrl-Escape restart.
 
 Its ROMs go in roms/dai on the storage : see documents/roms.md.
 

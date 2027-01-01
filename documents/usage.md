@@ -55,7 +55,7 @@ build/dai -headless -type 'PRINT 6*7\n' -speed 0 -frames 500 -screenshot out.ppm
 
 | Key | Does |
 | --- | --- |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger : stop, and run again |
 | Ctrl-F12 | Turbo : as fast as it will go, and back to normal |
 | Ctrl-Escape | Reset the DAI, clearing the memory |
@@ -72,7 +72,7 @@ The mouse is paddle 1 : across, down and the wheel turn its three knobs, and its
 
 ## The menu
 
-Print Screen opens it over the display, and the DAI stops until it is closed. Up and Down choose, Left and Right change, Return does it, and Print Screen or Escape closes it. In a list Page Up and Page Down move faster, and Escape goes back.
+Ctrl-F11 opens it over the display, and the DAI stops until it is closed. Up and Down choose, Left and Right change, Return does it, and Ctrl-F11 or Escape closes it. In a list Page Up and Page Down move faster, and Escape goes back.
 
 | Item | |
 | --- | --- |
@@ -120,7 +120,7 @@ python3 source/scripts/control.py put dos2.hfe /software/dai/disks/dos2.hfe
 
 ### Starting the DOS
 
-1. Print Screen opens the menu. Choose **Drive 0**, and the DOS disk.
+1. Ctrl-F11 opens the menu. Choose **Drive 0**, and the DOS disk.
 2. Choose **Reset**, and close the menu.
 3. At the start screen **press RETURN, not the space bar**. A disk that starts with a menu takes a space as the first letter of the name you type.
 4. When there is a `*`, type `DIR 0`. It lists what is on the disk, and how many sectors are left.
@@ -184,7 +184,7 @@ Scroll Lock stops the 8080 and shows the debugger : the code around PC, the regi
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py try game.dtp         copy a tape to the SD card, and load it

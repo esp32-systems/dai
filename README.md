@@ -11,7 +11,7 @@ This is an emulator for the DAI Personal Computer, a Belgian home computer of 19
 | **Sound** | Three oscillators and the noise, in stereo. |
 | **Paddles** | The mouse, or gamepads. |
 | **Disks** | Two drives of 320K : the DAI Floppy Disk Drive's own card and ROM. It reads `.hfe`, and reads and writes `.dsk`. |
-| **The menu (Print Screen)** | Tapes, disks, the start screen, the font and the speed. |
+| **The menu (Ctrl-F11)** | Tapes, disks, the start screen, the font and the speed. |
 | **The debugger (Scroll Lock)** | The registers, code disassembled, the stack and memory. Step, step over, run to a breakpoint, reset. |
 
 ```
