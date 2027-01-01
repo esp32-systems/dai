@@ -25,7 +25,7 @@
 #ifdef RUNTIME
 #define FILE_NAME       "/dai.cfg"
 #else
-#define FILE_NAME       "/dai/dai.cfg"                                            // The rest of the card is for other things.
+#define FILE_NAME       "/software/dai/dai.cfg"                                     // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (1024)                                                      // The most that is read
 
@@ -85,7 +85,7 @@ bool SETSave(void) {
     if (DAITapeKind() != DAI_TAPE_NONE) size += snprintf(data + size,sizeof(data) - size,"tape %s\nposition %d\n",DAITapeName(),DAITapePosition());
     for (int i = 0;i < FLP_DRIVES;i++) if (FLPName(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"disk%d %s\n",i,FLPName(i));
     #ifndef RUNTIME
-    if (STGIsAvailable()) FSCreateDirectory("/dai");
+    if (STGIsAvailable()) FSCreateDirectory("/software"),FSCreateDirectory("/software/dai");
     #endif
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
     if (h < 0) return false;

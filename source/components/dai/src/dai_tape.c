@@ -190,7 +190,7 @@ static void _EndWrite(void) {
         return;
     }
     #ifndef RUNTIME
-    FSCreateDirectory("/dai");                                                      // (There may be one.)
+    FSCreateDirectory("/software"),FSCreateDirectory("/software/dai");              // (There may be one.)
     #endif
     if (tape.kind == DAI_TAPE_NONE) {                                               // Nothing in the deck :
         if (!TAPLoad(&tape,DAI_TAPE_SAVES)) {                                       // saves.dtp, made if need be.

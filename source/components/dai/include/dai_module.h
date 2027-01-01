@@ -125,7 +125,7 @@ typedef enum { DAI_TAPE_NONE,DAI_TAPE_RECORD,DAI_TAPE_COMPOSITE,DAI_TAPE_DIRECTO
 #ifdef RUNTIME
 #define DAI_TAPE_SAVES      "saves.dtp"                                             // Saves with no composite in the deck
 #else
-#define DAI_TAPE_SAVES      "/dai/saves.dtp"                                        // (The rest of the card is for other things.)
+#define DAI_TAPE_SAVES      "/software/dai/saves.dtp"                               // (The rest of the card is for other things.)
 #endif
 
 bool DAITapeInsert(const char *name);                                               // NULL or "" empties the deck

@@ -84,7 +84,7 @@ Print Screen opens it over the display, and the DAI stops until it is closed. Up
 | Font | Carton, or the DAI's own |
 | Speed | Normal, 2, 4 or 8 times, or Turbo |
 
-Below them is what the tape says about itself. The settings, which tape is in and where, and which disks, are kept in `dai.cfg` (on the SD card, in `/dai`).
+Below them is what the tape says about itself. The settings, which tape is in and where, and which disks, are kept in `dai.cfg` (on the SD card, in `/software/dai`).
 
 ## Tapes
 
@@ -104,14 +104,14 @@ These are the DAI Floppy Disk Drive's : two drives of 320K. The computer in its 
 | File | On the board's SD card | On the PC, in the storage directory (`disks/`) |
 | --- | --- | --- |
 | The drives' ROM, `disk.rom` (`roms.md` says where it is from) | `/systems/roms/dai/disk.rom` | `build/roms/dai/disk.rom` is found by itself |
-| A disk with the DOS on it, such as `dos2.hfe` | Anywhere, such as `/dai/disks` | Anywhere |
+| A disk with the DOS on it, such as `dos2.hfe` | Anywhere, such as `/software/dai/disks` | Anywhere |
 
 Copy them with the card in a PC, or over USB-C :
 
 ```
 python3 source/scripts/control.py put disk.rom /systems/roms/dai/disk.rom
-python3 source/scripts/control.py mkdir /dai/disks
-python3 source/scripts/control.py put dos2.hfe /dai/disks/dos2.hfe
+python3 source/scripts/control.py mkdir /software/dai/disks
+python3 source/scripts/control.py put dos2.hfe /software/dai/disks/dos2.hfe
 ```
 
 **Then turn the board off and on**, as the ROM is only looked for when the emulator starts. Without it, putting a disk in says that `disk.rom` is needed.
