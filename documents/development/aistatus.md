@@ -16,7 +16,7 @@ It follows the reference design, `/aux/systems/common/reference.md`.
 | --- | --- |
 | `source/dai` | The application : options, ROMs, keys, menu, settings |
 | `source/components/dai` | The machine : `components/dai.md` has its files |
-| `source/components/cpu8080`, `ticc`, `daivideo` | The 8080, the TMS5501, the picture |
+| `source/shared/parts/8080`, `ticc`, `daivideo` | The 8080, the TMS5501, the picture |
 | The other components | The X16's |
 | `hardware.md`, `findings.md`, `semicompiler.md` | How the DAI, its ROMs and its BASIC work |
 | `documents/reference`, `disks/games` | The ROMs and their source, the manuals, SD-DOS and the games. Not committed |
@@ -87,8 +87,8 @@ Next is step 11, timing. Notes from 10 : the 8253 counts by `DAICycles()` (exact
 
 ### Step 2
 
-- `source/components/cpu8080` : `scripts/generate.py` writes `include/cpu_opcodes.h` and `src/cpu_table.c` from one table (Z80 mnemonics, 8080 cycles). The core is included by one C file after its memory macros, as the QL's 68000 is.
-- `make -C source/components/cpu8080/test` downloads the test programs (github.com/superzazu/8080 at a fixed commit, only `cpu_tests/*.COM`) into `build/` and runs them under a CP/M stub. All pass : `8080PRE`, `TST8080` ("CPU IS OPERATIONAL"), `CPUTEST` ("CPU TESTS OK"), `8080EXM` (every test, about 40s on the PC). The cycle counts differ from the usually quoted ones by about 10 for each BDOS call : the reference harnesses' calls, not the CPU.
+- `source/shared/parts/8080` : `scripts/generate.py` writes `include/cpu_opcodes.h` and `src/cpu_table.c` from one table (Z80 mnemonics, 8080 cycles). The core is included by one C file after its memory macros, as the QL's 68000 is.
+- `make -C source/shared/parts/8080/test` downloads the test programs (github.com/superzazu/8080 at a fixed commit, only `cpu_tests/*.COM`) into `build/` and runs them under a CP/M stub. All pass : `8080PRE`, `TST8080` ("CPU IS OPERATIONAL"), `CPUTEST` ("CPU TESTS OK"), `8080EXM` (every test, about 40s on the PC). The cycle counts differ from the usually quoted ones by about 10 for each BDOS call : the reference harnesses' calls, not the CPU.
 - There is no SingleStepTests 8080 set (the repository doesn't exist), so the plan's fallback stands.
 - The disassembler's output checked against the ROM source ($C000, ColdStart).
 - `source/scripts/check8080.py` : refuses Z80-only instructions in pasmo source (following include). The ROM's source passes ; a file of the Z80's extras is all refused. (pasmo's own `--w8080` warns too.)

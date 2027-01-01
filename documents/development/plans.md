@@ -113,7 +113,7 @@ Our own 8080 core, in the house style, as the 68000 and 4510 are.
 
 Testing :
 
-- The usual 8080 test programs, run under a tiny CP/M stub (BDOS calls 2 and 9 printed, the program loaded at $0100) : `8080PRE`, `TST8080`, `CPUTEST` (SuperSoft) and `8080EXM` (the 8080 port of zexall, which checks flags against a real 8080's CRCs). `make -C source/components/cpu8080/test` downloads them at fixed versions and runs them : they are run, not copied into the repository.
+- The usual 8080 test programs, run under a tiny CP/M stub (BDOS calls 2 and 9 printed, the program loaded at $0100) : `8080PRE`, `TST8080`, `CPUTEST` (SuperSoft) and `8080EXM` (the 8080 port of zexall, which checks flags against a real 8080's CRCs). `make -C source/shared/parts/8080/test` downloads them at fixed versions and runs them : they are run, not copied into the repository.
 - The SingleStepTests 8080 JSON set if there is one at the time (to check), as the 68000's was ; otherwise random instruction sequences against `resources/emulator/dai8080.py` (ours, in `/aux/claude`) for what the programs above don't cover.
 - Then the ROM itself : booting, and `resources/emulator/daibasic.py`'s encode / LIST / RUN checks repeated in the emulator.
 
