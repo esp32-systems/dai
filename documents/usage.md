@@ -25,6 +25,8 @@ The DAI shows its start screen, and waits for a key. **Press the space bar**, an
 
 | Option | Does |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-load <tape>` | Put a tape in, press the space bar for you, and get to BASIC |
 | `-run` | And start it, by typing what its header says, or `LOAD:RUN` |
 | `-disk <file>` | Put a disk in drive 0. `-` is none |
